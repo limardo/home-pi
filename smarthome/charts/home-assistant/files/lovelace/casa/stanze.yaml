@@ -1,0 +1,77 @@
+---
+
+type: grid
+column_span: 3
+cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    name: Soggiorno
+    icon: mdi:sofa
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#soggiorno'
+    grid_options:
+      columns: 6
+    entity: sensor.soggiorno_4o_echo_dot_di_luca_temperatura
+    state_content: state
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    name: Cucina
+    icon: mdi:silverware-fork-knife
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#cucina'
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    name: Camera
+    icon: mdi:bed
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#camera'
+    grid_options:
+      columns: 6
+    entity: sensor.camera_da_letto_2o_echo_dot_di_luca_temperatura
+    state_content: state
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    name: Cameretta
+    icon: mdi:teddy-bear
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#cameretta'
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    name: Studio
+    icon: mdi:desk
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#studio'
+    grid_options:
+      columns: 6
+    entity: sensor.studio_3o_echo_dot_di_luca_temperatura
+    state_content: state
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    name: Bagno
+    icon: mdi:shower
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#bagno'
+    grid_options:
+      columns: 6

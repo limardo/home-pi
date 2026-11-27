@@ -3,7 +3,7 @@
 {{- end }}
 
 {{- define "home-assistant.configDirs" -}}
-{{- range list "integrations" "lovelace" "automations" "scripts" "scenes" }}
+{{- range list "integrations" "lovelace" "automations" "scripts" "scenes" "custom_templates" }}
 {{- if $.Files.Glob (printf "files/%s/**" .) }}
 - {{ . }}
 {{- end }}

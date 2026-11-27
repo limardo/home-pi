@@ -1,0 +1,166 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#soggiorno'
+name: Soggiorno
+icon: mdi:sofa
+cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.soggiorno_4o_echo_dot_di_luca_temperatura
+    name: Temperatura
+    icon: mdi:thermometer
+    sub_button:
+      - entity: sensor.soggiorno_4o_echo_dot_di_luca_illuminamento
+        icon: mdi:brightness-5
+        state_content: state
+        show_background: false
+      - entity: binary_sensor.soggiorno_4o_echo_dot_di_luca_movimento
+        icon: mdi:motion-sensor
+        state_content: state
+        show_background: false
+  - type: custom:mini-graph-card
+    name: Ultime 24 ore
+    entities:
+      - entity: sensor.soggiorno_4o_echo_dot_di_luca_temperatura
+    hours_to_show: 24
+    points_per_hour: 2
+    line_width: 3
+    hour24: true
+    show:
+      icon: false
+      legend: false
+      fill: fade
+      points: false
+      labels: false
+  - type: custom:bubble-card
+    card_type: separator
+    name: Luci
+    icon: mdi:lightbulb-group
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.piantana
+    name: Piantana
+    icon: mdi:floor-lamp
+  - type: custom:bubble-card
+    card_type: separator
+    name: Telecamera
+    icon: mdi:cctv
+  - type: picture-entity
+    entity: camera.camera_1_live_view
+    camera_view: live
+    show_name: false
+    show_state: false
+  - type: custom:bubble-card
+    card_type: sub-buttons
+    sub_button:
+      bottom:
+        - name: Sinistra
+          icon: mdi:arrow-left-bold
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.camera_1_pan_left
+        - name: Su
+          icon: mdi:arrow-up-bold
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.camera_1_tilt_up
+        - name: Giù
+          icon: mdi:arrow-down-bold
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.camera_1_tilt_down
+        - name: Destra
+          icon: mdi:arrow-right-bold
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.camera_1_pan_right
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_1
+    name: Telecamera
+    icon: mdi:cctv
+  - type: custom:bubble-card
+    card_type: separator
+    name: Media
+    icon: mdi:television
+  - type: custom:bubble-card
+    card_type: media-player
+    entity: media_player.tv
+    name: TV
+  - type: custom:bubble-card
+    card_type: media-player
+    entity: media_player.fire_stick_tv_di_luca
+    name: Fire TV
+  - type: custom:bubble-card
+    card_type: media-player
+    entity: media_player.decoder
+    name: Decoder
+  - type: custom:bubble-card
+    card_type: separator
+    name: Alexa
+    icon: mdi:account-voice
+  - type: custom:bubble-card
+    card_type: media-player
+    entity: media_player.soggiorno_4o_echo_dot_di_luca
+    name: Echo Dot
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.soggiorno_4o_echo_dot_di_luca_non_disturbare
+    name: Non disturbare
+    icon: mdi:minus-circle-outline
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.soggiorno_4o_echo_dot_di_luca_prossima_sveglia
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.soggiorno_4o_echo_dot_di_luca_prossima_sveglia
+      name: Sveglia
+      icon: mdi:alarm
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.soggiorno_4o_echo_dot_di_luca_prossimo_timer
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.soggiorno_4o_echo_dot_di_luca_prossimo_timer
+      name: Timer
+      icon: mdi:timer-outline
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.soggiorno_4o_echo_dot_di_luca_prossimo_promemoria
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.soggiorno_4o_echo_dot_di_luca_prossimo_promemoria
+      name: Promemoria
+      icon: mdi:bell-outline

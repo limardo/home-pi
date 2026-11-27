@@ -81,7 +81,7 @@ spec:
               subPath: ui-lovelace.yaml
               readOnly: true
             {{- range include "home-assistant.configDirs" . | fromYamlArray }}
-            - name: {{ . }}
+            - name: {{ . | replace "_" "-" }}
               mountPath: /config/{{ . }}
               readOnly: true
             {{- end }}
@@ -97,7 +97,7 @@ spec:
           configMap:
             name: {{ .Chart.Name }}-config
         {{- range include "home-assistant.configDirs" . | fromYamlArray }}
-        - name: {{ . }}
+        - name: {{ . | replace "_" "-" }}
           configMap:
             name: {{ $.Chart.Name }}-config
             items:

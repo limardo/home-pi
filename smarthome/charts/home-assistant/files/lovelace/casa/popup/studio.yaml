@@ -1,0 +1,114 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#studio'
+name: Studio
+icon: mdi:desk
+cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.studio_3o_echo_dot_di_luca_temperatura
+    name: Temperatura
+    icon: mdi:thermometer
+    sub_button:
+      - entity: sensor.studio_3o_echo_dot_di_luca_illuminamento
+        icon: mdi:brightness-5
+        state_content: state
+        show_background: false
+      - entity: binary_sensor.studio_3o_echo_dot_di_luca_movimento
+        icon: mdi:motion-sensor
+        state_content: state
+        show_background: false
+  - type: custom:mini-graph-card
+    name: Ultime 24 ore
+    entities:
+      - entity: sensor.studio_3o_echo_dot_di_luca_temperatura
+    hours_to_show: 24
+    points_per_hour: 2
+    line_width: 3
+    hour24: true
+    show:
+      icon: false
+      legend: false
+      fill: fade
+      points: false
+      labels: false
+  - type: custom:bubble-card
+    card_type: separator
+    name: Luci
+    icon: mdi:lightbulb-group
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.luce_switch_1
+    name: Luce
+    icon: mdi:ceiling-light
+  - type: custom:bubble-card
+    card_type: separator
+    name: Serranda
+    icon: mdi:window-shutter
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_studio
+    name: Serranda
+    icon: mdi:window-shutter
+    state_content: current_position
+  - type: custom:bubble-card
+    card_type: separator
+    name: Alexa
+    icon: mdi:account-voice
+  - type: custom:bubble-card
+    card_type: media-player
+    entity: media_player.studio_3o_echo_dot_di_luca
+    name: Echo Dot
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.studio_3o_echo_dot_di_luca_non_disturbare
+    name: Non disturbare
+    icon: mdi:minus-circle-outline
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.studio_3o_echo_dot_di_luca_prossima_sveglia
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.studio_3o_echo_dot_di_luca_prossima_sveglia
+      name: Sveglia
+      icon: mdi:alarm
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.studio_3o_echo_dot_di_luca_prossimo_timer
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.studio_3o_echo_dot_di_luca_prossimo_timer
+      name: Timer
+      icon: mdi:timer-outline
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.studio_3o_echo_dot_di_luca_prossimo_promemoria
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.studio_3o_echo_dot_di_luca_prossimo_promemoria
+      name: Promemoria
+      icon: mdi:bell-outline

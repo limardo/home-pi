@@ -1,0 +1,19 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#bagno'
+name: Bagno
+icon: mdi:shower
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Serranda
+    icon: mdi:window-shutter
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_4
+    name: Serranda
+    icon: mdi:window-shutter
+    state_content: current_position

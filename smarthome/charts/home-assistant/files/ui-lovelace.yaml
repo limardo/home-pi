@@ -1,18 +1,26 @@
+---
+
+title: Casa
 views:
   - title: Home
+    path: home
+    icon: mdi:home
     type: sections
-    max_columns: 2
-    header:
-      layout: responsive
-      badges_position: top
-      badges_wrap: wrap
-      card:
-        type: markdown
-        text_only: true
-        content: "# Ciao {{ user }}"
+    max_columns: 3
     sections:
-      - !include lovelace/sections/climate.yaml
-      - !include lovelace/sections/controls.yaml
-      - !include lovelace/sections/security.yaml
-      - !include lovelace/sections/media.yaml
-      - !include lovelace/sections/system.yaml
+      - !include lovelace/casa/saluto.yaml
+      - !include lovelace/casa/stanze.yaml
+      - !include lovelace/casa/oggi.yaml
+      - !include lovelace/casa/clima.yaml
+      - !include lovelace/casa/servizi.yaml
+      - type: grid
+        cards:
+          - !include lovelace/casa/popup/termostato.yaml
+          - !include lovelace/casa/popup/meteo.yaml
+          - !include lovelace/casa/popup/soggiorno.yaml
+          - !include lovelace/casa/popup/cucina.yaml
+          - !include lovelace/casa/popup/camera.yaml
+          - !include lovelace/casa/popup/cameretta.yaml
+          - !include lovelace/casa/popup/studio.yaml
+          - !include lovelace/casa/popup/bagno.yaml
+          - !include lovelace/casa/popup/serrande.yaml

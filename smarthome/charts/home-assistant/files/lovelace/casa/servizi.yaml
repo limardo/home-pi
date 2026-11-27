@@ -1,0 +1,112 @@
+---
+
+type: grid
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Serrande
+    icon: mdi:window-shutter
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.tutte_le_serrande
+    name: Tutte le serrande
+    icon: mdi:window-shutter
+    state_content: current_position
+    tap_action:
+      action: navigate
+      navigation_path: '#serrande'
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: separator
+    name: Media
+    icon: mdi:play-circle
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.mediacenter_active_clients
+    name: Jellyfin
+    icon: mdi:play-network
+    state_content: |-
+      {% set c = integration_entities('jellyfin')
+      | select('match', 'media_player') | select('is_state', ['playing', 'paused'])
+      | map('state_attr', 'friendly_name') | list %}
+      {{ c | join(', ') if c else 'Nessuno' }}
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: media-player
+    entity: media_player.tv
+    name: TV
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: media-player
+    entity: media_player.fire_tv_stick_di_luca_2
+    name: Jellyfin
+    cover_background: true
+    visibility:
+      - condition: state
+        entity: media_player.fire_tv_stick_di_luca_2
+        state:
+          - playing
+          - paused
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: separator
+    name: Casa
+    icon: mdi:home-outline
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: todo.casa
+    name: Spesa
+    icon: mdi:cart-outline
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: /todo?entity_id=todo.casa
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: switch.adguard_home_protezione
+    name: AdGuard
+    icon: mdi:shield-check
+    state_content: '{{ states(''sensor.adguard_home_rapporto_di_query_dns_bloccate'')
+      | float(0) | round(1) }} % bloccate'
+    button_action:
+      tap_action:
+        action: perform-action
+        perform_action: script.adguard_pausa
+    grid_options:
+      columns: 6
+  - type: custom:mini-graph-card
+    name: AdGuard · 24 ore
+    hours_to_show: 24
+    points_per_hour: 2
+    line_width: 3
+    hour24: true
+    decimals: 1
+    entities:
+      - entity: sensor.adguard_home_rapporto_di_query_dns_bloccate
+        name: Bloccate
+        color: '#66bb6a'
+        show_state: true
+      - entity: sensor.adguard_home_query_dns_bloccate
+        name: Query bloccate
+        color: '#90a4ae'
+        y_axis: secondary
+        show_fill: false
+        show_state: true
+    show:
+      icon: false
+      legend: true
+      fill: fade
+      points: false
+      labels: false
+    grid_options:
+      columns: 12

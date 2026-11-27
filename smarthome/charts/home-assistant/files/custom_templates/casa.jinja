@@ -1,0 +1,36 @@
+{%- macro data() -%}
+<b>{{ now().strftime('%H:%M') }}</b> ·
+{{ ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato',
+'Domenica'][now().weekday()] }} {{ now().day }}
+{{ ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio',
+'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'][now().month - 1] }}
+{%- endmacro -%}
+
+{%- macro giornata() -%}
+{%- if is_state('calendar.italia_rm', 'on') -%}
+{{ state_attr('calendar.italia_rm', 'message') }}
+{%- elif is_state('binary_sensor.giorno_lavorativo', 'on') -%}
+Lavorativo
+{%- else -%}
+Festivo
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro ore_di_luce() -%}
+{#- sun.sun only has the next events: rebuild today's from them -#}
+{%- set r = as_datetime(state_attr('sun.sun', 'next_rising')) | as_local -%}
+{%- set s = as_datetime(state_attr('sun.sun', 'next_setting')) | as_local -%}
+{%- set r = r - timedelta(days=1) if r.date() > now().date() else r -%}
+{%- set s = s - timedelta(days=1) if s.date() > now().date() else s -%}
+{%- set m = ((s - r).total_seconds() / 60) | int -%}
+{{ m // 60 }} h {{ m % 60 }} min
+{%- endmacro -%}
+
+{%- macro festa() -%}
+{%- if is_state('calendar.italia_rm', 'off') and state_attr('calendar.italia_rm', 'message') -%}
+{%- set d = as_datetime(state_attr('calendar.italia_rm', 'start_time')).date() -%}
+{%- set g = (d - now().date()).days -%}
+{{ state_attr('calendar.italia_rm', 'message') ~ ' · '
+~ ('domani' if g == 1 else 'tra ' ~ g ~ ' giorni') }}
+{%- endif -%}
+{%- endmacro -%}

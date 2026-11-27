@@ -1,0 +1,114 @@
+---
+
+template:
+  - triggers:
+      - trigger: time_pattern
+        minutes: /15
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    actions:
+      - action: calendar.get_events
+        target:
+          entity_id: calendar.famiglia
+        data:
+          duration:
+            days: 14
+        response_variable: agenda
+    sensor:
+      - name: Agenda famiglia
+        unique_id: agenda_famiglia
+        icon: mdi:calendar-heart
+        state: "{{ agenda['calendar.famiglia'].events | count }}"
+        attributes:
+          events: >-
+            {{ (agenda['calendar.famiglia'].events
+            | sort(attribute='start'))[:3] }}
+
+  - binary_sensor:
+      - name: Riscaldamento
+        unique_id: termostato_acceso
+        icon: mdi:radiator
+        state: "{{ not is_state('climate.termostato', 'off') }}"
+        availability: >-
+          {{ states('climate.termostato') not in ['unavailable', 'unknown'] }}
+
+  - select:
+      - name: Modalità termostato
+        unique_id: termostato_modalita
+        icon: mdi:thermostat
+        options: "{{ ['Auto', 'Manuale', 'Timer', 'Vacanza', 'Spento'] }}"
+        state: >-
+          {% set c = 'climate.termostato' %}
+          {% if is_state(c, 'off') %}Spento
+          {% elif is_state('timer.termostato', 'active') %}Timer
+          {% else %}{{ {'auto': 'Auto', 'manual': 'Manuale',
+          'holiday': 'Vacanza'}.get(state_attr(c, 'preset_mode')) }}
+          {% endif %}
+        # Tuya's own countdown sends preset `temporary`, which HA drops
+        availability: >-
+          {{ states('climate.termostato') not in ['unavailable', 'unknown'] }}
+        select_option:
+          - choose:
+              - conditions: "{{ option == 'Spento' }}"
+                sequence:
+                  - action: climate.turn_off
+                    target:
+                      entity_id: climate.termostato
+              - conditions: "{{ option == 'Timer' }}"
+                sequence:
+                  - action: script.termostato_timer
+            default:
+              - action: script.termostato_modalita
+                data:
+                  preset: >-
+                    {{ {'Auto': 'auto', 'Manuale': 'manual',
+                    'Vacanza': 'holiday'}[option] }}
+
+  - sensor:
+      - name: Giornata
+        unique_id: giornata
+        icon: >-
+          {{ 'mdi:party-popper' if is_state('calendar.italia_rm', 'on')
+          else 'mdi:briefcase-outline'
+          if is_state('binary_sensor.giorno_lavorativo', 'on')
+          else 'mdi:sofa-outline' }}
+        state: "{% from 'casa.jinja' import giornata %}{{ giornata() }}"
+
+      - name: Ore di luce
+        unique_id: ore_di_luce
+        icon: mdi:sun-clock-outline
+        state: "{% from 'casa.jinja' import ore_di_luce %}{{ ore_di_luce() }}"
+
+      - name: Prossima festa
+        unique_id: prossima_festa
+        icon: mdi:calendar-star
+        state: >-
+          {% from 'casa.jinja' import festa %}{{ festa() or none }}
+
+      - name: Prossima sveglia
+        unique_id: prossima_sveglia
+        icon: mdi:alarm
+        device_class: timestamp
+        # earliest alarm of any Echo within the next 24 hours
+        state: >-
+          {% set t = states.sensor
+          | selectattr('entity_id', 'search', '_prossima_sveglia$')
+          | map(attribute='state') | map('as_datetime')
+          | select('ne', none)
+          | select('>', now())
+          | select('<', now() + timedelta(hours=24)) | sort | list %}
+          {{ t[0].isoformat() if t else none }}
+
+      - name: Prossimo timer
+        unique_id: prossimo_timer
+        icon: mdi:timer-outline
+        device_class: timestamp
+        # earliest timer of any Alexa device
+        state: >-
+          {% set t = states.sensor
+          | selectattr('entity_id', 'search', '_prossimo_timer$')
+          | map(attribute='state') | map('as_datetime')
+          | select('ne', none) | select('>', now()) | sort | list %}
+          {{ t[0].isoformat() if t else none }}

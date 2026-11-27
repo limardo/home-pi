@@ -1,0 +1,32 @@
+---
+
+- id: termostato_timer_scaduto
+  alias: Termostato, timer scaduto
+  triggers:
+    - trigger: timer.finished
+      target:
+        entity_id: timer.termostato
+  actions:
+    - action: climate.turn_off
+      target:
+        entity_id: climate.termostato
+
+# also catches changes made from the Tuya app
+- id: termostato_timer_annullato
+  alias: Termostato, timer annullato
+  triggers:
+    - trigger: state
+      entity_id: climate.termostato
+      to: "off"
+    - trigger: state
+      entity_id: climate.termostato
+      attribute: preset_mode
+      from: manual
+  conditions:
+    - condition: state
+      entity_id: timer.termostato
+      state: active
+  actions:
+    - action: timer.cancel
+      target:
+        entity_id: timer.termostato

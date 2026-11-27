@@ -1,0 +1,17 @@
+---
+
+timer:
+  termostato:
+    name: Timer termostato
+    icon: mdi:timer-outline
+    # every chart update restarts HA: without restore the thermostat stays on
+    restore: true
+
+input_number:
+  termostato_timer_ore:
+    name: Durata timer termostato
+    icon: mdi:timer-cog-outline
+    min: 1
+    max: 4
+    step: 1
+    unit_of_measurement: h

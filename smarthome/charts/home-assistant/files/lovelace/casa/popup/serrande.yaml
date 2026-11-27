@@ -1,0 +1,50 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#serrande'
+name: Serrande
+icon: mdi:window-shutter
+cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.tutte_le_serrande
+    name: Tutte
+    icon: mdi:window-shutter
+    state_content: current_position
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_3
+    name: Camera
+    icon: mdi:window-shutter
+    state_content: current_position
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_5
+    name: Cucina
+    icon: mdi:window-shutter
+    state_content: current_position
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_cameretta
+    name: Cameretta
+    icon: mdi:window-shutter
+    state_content: current_position
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_studio
+    name: Studio
+    icon: mdi:window-shutter
+    state_content: current_position
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_4
+    name: Bagno
+    icon: mdi:window-shutter
+    state_content: current_position

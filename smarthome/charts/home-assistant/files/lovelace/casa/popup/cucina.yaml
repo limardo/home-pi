@@ -1,0 +1,19 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#cucina'
+name: Cucina
+icon: mdi:silverware-fork-knife
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Serranda
+    icon: mdi:window-shutter
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_5
+    name: Serranda
+    icon: mdi:window-shutter
+    state_content: current_position

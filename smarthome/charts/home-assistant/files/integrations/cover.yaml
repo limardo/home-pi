@@ -1,0 +1,12 @@
+---
+
+cover:
+  - platform: group
+    name: Tutte le serrande
+    unique_id: cover_group_serrande
+    entities:
+      - cover.serranda_5
+      - cover.serranda_3
+      - cover.serranda_cameretta
+      - cover.serranda_studio
+      - cover.serranda_4

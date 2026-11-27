@@ -1,0 +1,18 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#meteo'
+name: Meteo
+icon: mdi:weather-partly-cloudy
+cards:
+  - type: weather-forecast
+    entity: weather.forecast_casa
+    forecast_type: hourly
+    show_current: true
+    show_forecast: true
+  - type: weather-forecast
+    entity: weather.forecast_casa
+    forecast_type: daily
+    show_current: false
+    show_forecast: true

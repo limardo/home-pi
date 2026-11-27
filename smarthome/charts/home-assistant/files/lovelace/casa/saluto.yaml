@@ -1,0 +1,39 @@
+---
+
+type: grid
+column_span: 3
+cards:
+  - type: markdown
+    text_only: true
+    content: >-
+      {% from 'casa.jinja' import data %}
+      <h1>Ciao {{ user }}</h1>{{ data() }}
+    grid_options:
+      columns: full
+  - type: heading
+    heading: ""
+    heading_style: subtitle
+    badges:
+      - type: entity
+        entity: sensor.stagione
+        color: amber
+      - type: entity
+        entity: sensor.giornata
+        color: blue
+      - type: entity
+        entity: sensor.moon_fase
+        color: purple
+      - type: entity
+        entity: sensor.ore_di_luce
+        color: orange
+      - type: entity
+        entity: sensor.prossima_festa
+        color: pink
+        visibility:
+          - condition: state
+            entity: sensor.prossima_festa
+            state_not:
+              - unknown
+              - unavailable
+    grid_options:
+      columns: full

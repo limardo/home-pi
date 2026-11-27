@@ -1,0 +1,116 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#termostato'
+name: Termostato
+icon: mdi:home-thermometer-outline
+cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: climate.termostato
+    name: Termostato
+    icon: mdi:home-thermometer-outline
+    min_value: 15
+    max_value: 25
+    step: 0.5
+    state_content:
+      - temperature
+    tap_action:
+      action: more-info
+    sub_button:
+      - entity: climate.termostato
+        icon: mdi:thermometer
+        state_content: current_temperature
+        show_background: false
+    styles: ':host { --bubble-accent-color: #ff7043; }'
+    button_action:
+      tap_action:
+        action: none
+      hold_action:
+        action: more-info
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.modalita_termostato
+    name: Modalità
+    icon: mdi:tune-variant
+  - type: custom:bubble-card
+    card_type: separator
+    name: Timer
+    icon: mdi:timer-outline
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: input_number.termostato_timer_ore
+    name: Durata
+    icon: mdi:timer-cog
+    min_value: 1
+    max_value: 4
+    step: 1
+    state_content: state
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: timer.termostato
+    name: Spegnimento a tempo
+    icon: mdi:timer-outline
+    state_content:
+      - state
+      - finishes_at
+    button_action:
+      tap_action:
+        action: perform-action
+        perform_action: script.termostato_timer
+  - type: custom:bubble-card
+    card_type: separator
+    name: Ultime 12 ore
+    icon: mdi:chart-line
+  - type: custom:mini-graph-card
+    name: Temperature
+    hours_to_show: 12
+    points_per_hour: 4
+    line_width: 3
+    hour24: true
+    entities:
+      - entity: climate.termostato
+        attribute: current_temperature
+        name: Rilevata
+        color: '#ff7043'
+      - entity: climate.termostato
+        attribute: temperature
+        name: Impostata
+        color: '#90a4ae'
+        show_fill: false
+    show:
+      icon: false
+      state: false
+      legend: true
+      fill: fade
+      points: false
+      labels: false
+  - type: custom:mini-graph-card
+    name: Accensione
+    hours_to_show: 12
+    points_per_hour: 12
+    line_width: 2
+    height: 60
+    smoothing: false
+    hour24: true
+    lower_bound: 0
+    upper_bound: 1
+    entities:
+      - entity: binary_sensor.riscaldamento
+        color: '#ff7043'
+    state_map:
+      - value: 'off'
+        label: Spento
+      - value: 'on'
+        label: Acceso
+    show:
+      icon: false
+      state: true
+      legend: false
+      fill: fade
+      points: false
+      labels: false

@@ -1,0 +1,96 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#cameretta'
+name: Cameretta
+icon: mdi:teddy-bear
+cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.cameretta_echo_dot_di_luca_illuminamento
+    name: Luce
+    icon: mdi:brightness-5
+  - type: custom:bubble-card
+    card_type: separator
+    name: Serranda
+    icon: mdi:window-shutter
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: cover.serranda_cameretta
+    name: Serranda
+    icon: mdi:window-shutter
+    state_content: current_position
+  - type: custom:bubble-card
+    card_type: separator
+    name: Stampante
+    icon: mdi:printer
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.lexmark_mb2236adw
+    name: Stampante
+    icon: mdi:printer
+    sub_button:
+      - entity: sensor.lexmark_mb2236adw_black
+        icon: mdi:water
+        state_content: state
+        show_background: false
+  - type: custom:bubble-card
+    card_type: separator
+    name: Alexa
+    icon: mdi:account-voice
+  - type: custom:bubble-card
+    card_type: media-player
+    entity: media_player.cameretta_echo_dot_di_luca
+    name: Echo Dot
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.cameretta_echo_dot_di_luca_non_disturbare
+    name: Non disturbare
+    icon: mdi:minus-circle-outline
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.cameretta_echo_dot_di_luca_prossima_sveglia
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.cameretta_echo_dot_di_luca_prossima_sveglia
+      name: Sveglia
+      icon: mdi:alarm
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.cameretta_echo_dot_di_luca_prossimo_timer
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.cameretta_echo_dot_di_luca_prossimo_timer
+      name: Timer
+      icon: mdi:timer-outline
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.cameretta_echo_dot_di_luca_prossimo_promemoria
+        state_not:
+          - unknown
+          - unavailable
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: state
+      entity: sensor.cameretta_echo_dot_di_luca_prossimo_promemoria
+      name: Promemoria
+      icon: mdi:bell-outline

@@ -1,0 +1,92 @@
+---
+
+type: grid
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Oggi
+    icon: mdi:weather-partly-cloudy
+  - type: custom:clock-weather-card
+    entity: weather.forecast_casa
+    locale: it
+    tap_action:
+      action: navigate
+      navigation_path: '#meteo'
+    sections:
+      header:
+        rows:
+          - font_size: 1.5rem
+            alignment: right
+            segments:
+              - type: weather
+                attribute: temperature
+          - font_size: 2.5rem
+            alignment: right
+            segments:
+              - type: weather
+          - alignment: right
+            segments:
+              - type: icon
+                icon: mdi:water-percent
+              - type: weather
+                attribute: humidity
+              - type: icon
+                icon: mdi:weather-windy
+              - type: weather
+                attribute: wind_speed
+      forecast_strip:
+        count: 8
+      forecast_list:
+        count: 5
+    grid_options:
+      columns: 12
+  - type: custom:horizon-card
+    language: it
+    time_format: '24'
+    moon: true
+    fields:
+      sunrise: true
+      sunset: true
+      dawn: true
+      noon: true
+      dusk: true
+      sun_azimuth: false
+      sun_elevation: false
+      moon_phase: false
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: person.luca
+    name: Luca
+    state_content: >-
+      {{ 'A casa' if is_state(entity, 'home') else 'Fuori casa'
+      if is_state(entity, 'not_home') else states(entity) }}
+      · {{ states('sensor.iphone_di_luca_battery_level') }} %
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: person.luisa
+    name: Luisa
+    state_content: >-
+      {{ 'A casa' if is_state(entity, 'home') else 'Fuori casa'
+      if is_state(entity, 'not_home') else states(entity) }}
+      · {{ states('sensor.iphone_di_luisa_battery_level') }} %
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: separator
+    name: Agenda
+    icon: mdi:calendar-heart
+  - type: custom:bubble-card
+    card_type: calendar
+    days: 14
+    limit: 3
+    entities:
+      - entity: calendar.famiglia
+        color: '#e91e63'
+    grid_options:
+      columns: 12

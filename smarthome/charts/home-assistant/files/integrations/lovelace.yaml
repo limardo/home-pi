@@ -7,8 +7,8 @@ lovelace:
     lovelace:
       mode: yaml
       filename: ui-lovelace.yaml
-      title: Home
-      icon: mdi:view-dashboard
+      title: Casa
+      icon: mdi:home
       show_in_sidebar: true
     lovelace-admin:
       mode: yaml
@@ -17,3 +17,23 @@ lovelace:
       icon: mdi:view-carousel
       show_in_sidebar: true
       require_admin: true
+
+# Bubble Card reads its modules from this entity's `modules` attribute
+template:
+  - sensor:
+      - name: Bubble Card modules
+        unique_id: bubble_card_modules
+        state: "1"
+        attributes:
+          modules: >-
+            {{ {'casa': {
+              'name': 'Casa',
+              'description': 'Card background and border like core cards',
+              'is_global': true,
+              'supported': ['button', 'calendar', 'climate', 'cover',
+                'media-player', 'select'],
+              'code': ':host { --bubble-main-background-color:
+                var(--ha-card-background, var(--card-background-color)); }
+                [class$="card-container"] { box-shadow: inset 0 0 0 1px
+                var(--ha-card-border-color, var(--divider-color)); }'
+            }} }}
