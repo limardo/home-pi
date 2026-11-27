@@ -6,7 +6,7 @@ lovelace:
   dashboards:
     lovelace:
       mode: yaml
-      filename: ui-lovelace.yaml
+      filename: lovelace/dashboards/casa.yaml
       title: Casa
       icon: mdi:home
       show_in_sidebar: true
@@ -14,7 +14,7 @@ lovelace:
       mode: yaml
       filename: lovelace/dashboards/admin.yaml
       title: Amministratore
-      icon: mdi:view-carousel
+      icon: mdi:server
       show_in_sidebar: true
       require_admin: true
 

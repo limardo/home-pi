@@ -10,7 +10,7 @@ dependsOn:
 tasks:
   template:
     inputs:
-      - '**/*.{yaml,yml,tpl,json}'
+      - '**/*.{yaml,yml,tpl,json,jinja,js}'
     command: helm
     args:
       - template
@@ -32,7 +32,7 @@ tasks:
       - --debug
       - .
     inputs:
-      - '**/*.{yaml,yml,tpl,json}'
+      - '**/*.{yaml,yml,tpl,json,jinja,js}'
     toolchains: system
 
   deploy:

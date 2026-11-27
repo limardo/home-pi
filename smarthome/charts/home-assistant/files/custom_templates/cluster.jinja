@@ -1,0 +1,205 @@
+{#- r is a rest_command.prometheus response; none when the query failed -#}
+{%- macro valore(r, m, nodo='') -%}
+{%- if r is defined and r.status == 200 -%}
+{%- set s = r.content.data.result | selectattr('metric.m', 'eq', m) -%}
+{%- if nodo -%}
+{%- set s = s | selectattr('metric.nodename', 'eq', nodo) -%}
+{%- endif -%}
+{%- set v = s | map(attribute='value') | list -%}
+{%- set x = (v[0][1] | float) | round(1) if v else none -%}
+{{ x | int if x is number and x == x | int else x }}
+{%- else -%}
+{{ none }}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro backup(r, cronjob) -%}
+{%- if r is defined and r.status == 200 -%}
+{%- set v = r.content.data.result | selectattr('metric.cronjob', 'eq', cronjob)
+| map(attribute='value') | list -%}
+{{ as_datetime(v[0][1] | float).isoformat() if v else none }}
+{%- else -%}
+{{ none }}
+{%- endif -%}
+{%- endmacro -%}
+
+{#- list macros: import with `| as_function` to get a real list, not its text -#}
+{#- one dict per value of label `chiave`, with a key per `m` -#}
+{%- macro macro_righe(r, chiave, returns) -%}
+{%- if r is defined and r.status == 200 -%}
+{%- set res = r.content.data.result -%}
+{%- set ns = namespace(out=[]) -%}
+{%- for n in res | map(attribute='metric.' ~ chiave) | unique | sort -%}
+{%- set d = namespace(v=[('nome', n)]) -%}
+{%- for s in res | selectattr('metric.' ~ chiave, 'eq', n) -%}
+{%- if loop.first and s.metric.ns is defined -%}
+{%- set d.v = d.v + [('ns', s.metric.ns)] -%}
+{%- endif -%}
+{%- set d.v = d.v + [(s.metric.m, s.value[1] | float | round(1))] -%}
+{%- endfor -%}
+{%- set ns.out = ns.out + [dict(d.v)] -%}
+{%- endfor -%}
+{%- do returns(ns.out) -%}
+{%- else -%}
+{%- do returns(none) -%}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro macro_per_pod(r, returns) -%}
+{%- if r is defined and r.status == 200 -%}
+{%- set res = r.content.data.result -%}
+{%- set ns = namespace(out=[]) -%}
+{%- for s in res | selectattr('metric.m', 'eq', 'mem') -%}
+{%- set c = res | selectattr('metric.m', 'eq', 'cpu')
+| selectattr('metric.pod', 'eq', s.metric.pod) | map(attribute='value') | list -%}
+{%- set ns.out = ns.out + [{
+  'nome': s.metric.pod | regex_replace('(-[a-z0-9]{6,10})?-[a-z0-9]{5}$|-[a-f0-9]{32}$|-[0-9]+$', ''),
+  'ns': s.metric.namespace,
+  'mem': s.value[1] | float | round(0),
+  'cpu': (c[0][1] | float | round(1)) if c else 0}] -%}
+{%- endfor -%}
+{%- do returns(ns.out | sort(attribute='mem', reverse=true)) -%}
+{%- else -%}
+{%- do returns(none) -%}
+{%- endif -%}
+{%- endmacro -%}
+
+{#- a metric missing from Prometheus arrives undefined: these render a dash instead of failing -#}
+{%- macro colore(v, giallo, rosso) -%}
+{{ '#9e9e9e' if v is not number else '#ef5350' if v >= rosso else '#ffa726' if v >= giallo else '#66bb6a' }}
+{%- endmacro -%}
+
+{%- macro barra(v, giallo, rosso) -%}
+{%- if v is number -%}
+{%- set n = (v / 10) | round | int -%}
+<font color="{{ colore(v, giallo, rosso) }}">{{ '█' * n }}</font>{{ '░' * (10 - n) }} {{ v | round | int }}%
+{%- else -%}
+—
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro numero(v, unita, cifre=0) -%}
+{{ ((v | round(cifre) | int if not cifre else v | round(cifre)) ~ unita) if v is number else '—' }}
+{%- endmacro -%}
+
+{%- macro mib(v) -%}
+{{ '—' if v is not number else (v / 1024) | round(1) ~ ' GiB' if v >= 1000 else v | int ~ ' MiB' }}
+{%- endmacro -%}
+
+{%- macro durata(s) -%}
+{{ '—' if s is not number else (s / 86400) | int ~ ' g' if s >= 86400 else (s / 3600) | int ~ ' h' }}
+{%- endmacro -%}
+
+{#- markdown card tile: icon, big value, label -#}
+{%- macro tile(valore, etichetta, icona, tinta) -%}
+<center><font color="{{ tinta }}"><ha-icon icon="{{ icona }}"></ha-icon></font>
+
+# {{ valore }}
+{{ etichetta }}</center>
+{%- endmacro -%}
+
+{#- HTML tables: the sanitizer strips `style` but keeps `width`; HA's CSS pins th to the left,
+so cells stay left too -#}
+{%- macro riga(celle, tag='td') -%}
+<tr>{% for c in celle %}<{{ tag }}>{{ c }}</{{ tag }}>{% endfor %}</tr>
+{%- endmacro -%}
+
+{%- macro tabella_nodi() -%}
+<table width="100%">{{ riga(['Nodo', 'CPU', 'Memoria', 'Disco', 'Temp', 'Uptime'], 'th') }}
+{%- for n in state_attr('sensor.cluster_nodi', 'nodi') or [] -%}
+{{ riga(['<font color="#66bb6a">●</font> ' ~ n.nome, barra(n.cpu, 75, 90), barra(n.ram, 75, 90),
+  barra(n.disk, 80, 90),
+  '<font color="' ~ colore(n.temp, 65, 75) ~ '">' ~ numero(n.temp, ' °C') ~ '</font>',
+  durata(n.uptime)]) }}
+{%- endfor -%}
+</table>
+{%- endmacro -%}
+
+{%- macro tabella_pod() -%}
+<table width="100%">{{ riga(['Pod', 'CPU', 'Memoria'], 'th') }}
+{%- for p in state_attr('sensor.cluster_pod', 'pod') or [] -%}
+{{ riga([p.nome ~ ' <font color="#9e9e9e">' ~ p.ns ~ '</font>', numero(p.cpu, '%', 1),
+  '<font color="' ~ colore(p.mem, 512, 1024) ~ '">' ~ mib(p.mem) ~ '</font>']) }}
+{%- endfor -%}
+{{ riga(['<b>' ~ states('sensor.pod_attivi') ~ ' pod</b>',
+  '<b>' ~ state_attr('sensor.cluster_pod', 'cpu') ~ '%</b>',
+  '<b>' ~ mib(states('sensor.cluster_pod') | float(0)) ~ '</b>']) }}</table>
+{%- endmacro -%}
+
+{%- macro tabella_probe() -%}
+<table width="100%">{{ riga(['Servizio', 'Stato', 'Risposta', '24 ore'], 'th') }}
+{%- for p in state_attr('sensor.cluster_probe', 'probe') or [] -%}
+{%- set su = p.ok == 1 -%}
+{{ riga(['<font color="' ~ ('#66bb6a' if su else '#ef5350') ~ '">●</font> ' ~ p.nome
+  ~ ' <font color="#9e9e9e">' ~ p.ns ~ '</font>',
+  '<font color="' ~ ('#66bb6a' if su else '#ef5350') ~ '">' ~ ('attivo' if su else 'giù') ~ '</font>',
+  numero(p.ms, ' ms'),
+  '<font color="' ~ colore(100 - p.uptime if p.uptime is number else none, 0.5, 2) ~ '">'
+  ~ numero(p.uptime, '%', 2) ~ '</font>']) }}
+{%- endfor -%}
+</table>
+{%- endmacro -%}
+
+{#- thresholds follow the alerts in addons observability -#}
+{%- macro stato() -%}
+{%- set nodi = state_attr('sensor.cluster_nodi', 'nodi') or [] -%}
+{%- set ns = namespace(ko=[], ok=[]) -%}
+{%- for k, nome, soglia, u in [('cpu', 'CPU', 90, '%'), ('ram', 'Memoria', 92, '%'),
+  ('disk', 'Disco', 90, '%'), ('temp', 'Temperatura', 75, ' °C')] -%}
+{%- set prima = ns.ko | count -%}
+{%- for n in nodi -%}
+{%- set s = 95 if k == 'ram' and n.nome == 'banana-4' else soglia -%}
+{%- if n[k] is defined and n[k] > s -%}
+{%- set ns.ko = ns.ko + [(n.nome ~ ' · ' ~ nome, 'sopra ' ~ s ~ u ~ ': ' ~ n[k] ~ u)] -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if ns.ko | count == prima -%}
+{%- set ns.ok = ns.ok + [(nome, 'sotto ' ~ soglia ~ u ~ ' su ' ~ nodi | count ~ ' nodi')] -%}
+{%- endif -%}
+{%- endfor -%}
+{%- set pronti = states('sensor.nodi_pronti') | int(0) -%}
+{%- set totale = state_attr('sensor.nodi_pronti', 'totale') | int(0) -%}
+{%- if pronti < totale or not totale -%}
+{%- set ns.ko = ns.ko + [('Nodi', pronti ~ ' su ' ~ totale ~ ' pronti')] -%}
+{%- else -%}
+{%- set ns.ok = ns.ok + [('Nodi', totale ~ ' su ' ~ totale ~ ' pronti')] -%}
+{%- endif -%}
+{%- set probe = state_attr('sensor.cluster_probe', 'probe') or [] -%}
+{%- set giu = probe | rejectattr('ok', 'eq', 1) | map(attribute='nome') | list -%}
+{%- if giu or not probe -%}
+{%- set ns.ko = ns.ko + [('Servizi', (giu | join(', ') ~ ' non rispond' ~ ('e' if giu | count == 1 else 'ono')
+  if giu else 'nessun dato'))] -%}
+{%- else -%}
+{%- set ns.ok = ns.ok + [('Servizi', probe | count ~ ' su ' ~ probe | count ~ ' attivi')] -%}
+{%- endif -%}
+{%- set errori = states('sensor.container_in_errore') | int(0) -%}
+{%- if errori -%}
+{%- set ns.ko = ns.ko + [('Container', errori ~ ' in errore')] -%}
+{%- else -%}
+{%- set ns.ok = ns.ok + [('Container', 'nessuno in errore')] -%}
+{%- endif -%}
+{%- set backup = ['sensor.backup_last_successful_automatic_backup'] + states.sensor
+| selectattr('entity_id', 'search', '^sensor\.backup_(postgresql|zigbee2mqtt|matterbridge|jellyfin|tvheadend|k0s)$')
+| map(attribute='entity_id') | list -%}
+{%- set prima = ns.ko | count -%}
+{%- for e in backup -%}
+{%- set t = states(e) | as_datetime -%}
+{%- if t is none or now() - t > timedelta(hours=26) -%}
+{%- set ns.ko = ns.ko + [(state_attr(e, 'friendly_name'),
+  'ultimo ' ~ (relative_time(t) ~ ' fa' if t else 'sconosciuto'))] -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if ns.ko | count == prima -%}
+{%- set ns.ok = ns.ok + [('Backup', backup | count ~ ' su ' ~ backup | count ~ ' nelle ultime 26 ore')] -%}
+{%- endif -%}
+{%- if ns.ko %}
+**<font color="#ef5350">In allarme ({{ ns.ko | count }})</font>**
+{% for t, d in ns.ko -%}
+<ha-alert alert-type="error" title="{{ t }}">{{ d }}</ha-alert>
+{%- endfor %}
+{% endif %}
+**<font color="#66bb6a">OK ({{ ns.ok | count }})</font>**
+{% for t, d in ns.ok -%}
+<ha-alert alert-type="success" title="{{ t }}">{{ d }}</ha-alert>
+{%- endfor -%}
+{%- endmacro -%}

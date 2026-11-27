@@ -76,10 +76,6 @@ spec:
               mountPath: /config/configuration.yaml
               subPath: configuration.yaml
               readOnly: true
-            - name: files
-              mountPath: /config/ui-lovelace.yaml
-              subPath: ui-lovelace.yaml
-              readOnly: true
             {{- range include "home-assistant.configDirs" . | fromYamlArray }}
             - name: {{ . | replace "_" "-" }}
               mountPath: /config/{{ . }}

@@ -1,0 +1,60 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#videocamera'
+name: Videocamera
+icon: mdi:cctv
+cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_1
+    name: Videocamera
+    icon: mdi:cctv
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_1_led
+    name: Led
+    icon: mdi:led-on
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: separator
+    name: Rilevamento
+    icon: mdi:motion-sensor
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_1_motion_detection
+    name: Movimento
+    icon: mdi:motion-sensor
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_1_person_detection
+    name: Persone
+    icon: mdi:account
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_1_baby_cry_detection
+    name: Pianto
+    icon: mdi:baby-face-outline
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_1_tamper_detection
+    name: Manomissione
+    icon: mdi:hand-back-left
+    grid_options:
+      columns: 6

@@ -1,0 +1,26 @@
+---
+
+title: Casa
+views:
+  - title: Home
+    path: home
+    icon: mdi:home
+    type: sections
+    max_columns: 3
+    sections:
+      - !include ../casa/saluto.yaml
+      - !include ../casa/stanze.yaml
+      - !include ../casa/oggi.yaml
+      - !include ../casa/clima.yaml
+      - !include ../casa/servizi.yaml
+      - type: grid
+        cards:
+          - !include ../casa/popup/termostato.yaml
+          - !include ../casa/popup/meteo.yaml
+          - !include ../casa/popup/soggiorno.yaml
+          - !include ../casa/popup/cucina.yaml
+          - !include ../casa/popup/camera.yaml
+          - !include ../casa/popup/cameretta.yaml
+          - !include ../casa/popup/studio.yaml
+          - !include ../casa/popup/bagno.yaml
+          - !include ../casa/popup/serrande.yaml

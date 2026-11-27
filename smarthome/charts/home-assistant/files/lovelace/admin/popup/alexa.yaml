@@ -1,0 +1,247 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#alexa'
+name: Alexa
+icon: mdi:account-voice
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Soggiorno
+    icon: mdi:speaker
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: binary_sensor.soggiorno_4o_echo_dot_di_luca_connettivita
+    name: Connessione
+    icon: mdi:wifi
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: button.soggiorno_4o_echo_dot_di_luca_riavvia
+    name: Riavvia
+    icon: mdi:restart
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.soggiorno_4o_echo_dot_di_luca_riavvia
+      confirmation:
+        text: Riavviare l'Echo Soggiorno?
+    button_action:
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.soggiorno_4o_echo_dot_di_luca_riavvia
+        confirmation:
+          text: Riavviare l'Echo Soggiorno?
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.soggiorno_4o_echo_dot_di_luca_drop_in
+    name: Drop-in
+    icon: mdi:phone-in-talk
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.soggiorno_4o_echo_dot_di_luca_announcements
+    name: Annunci
+    icon: mdi:bullhorn
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.soggiorno_4o_echo_dot_di_luca_communications
+    name: Chiamate
+    icon: mdi:phone
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: separator
+    name: Camera
+    icon: mdi:speaker
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: binary_sensor.camera_da_letto_2o_echo_dot_di_luca_connettivita
+    name: Connessione
+    icon: mdi:wifi
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: button.camera_da_letto_2o_echo_dot_di_luca_riavvia
+    name: Riavvia
+    icon: mdi:restart
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.camera_da_letto_2o_echo_dot_di_luca_riavvia
+      confirmation:
+        text: Riavviare l'Echo Camera?
+    button_action:
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.camera_da_letto_2o_echo_dot_di_luca_riavvia
+        confirmation:
+          text: Riavviare l'Echo Camera?
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.camera_da_letto_2o_echo_dot_di_luca_drop_in
+    name: Drop-in
+    icon: mdi:phone-in-talk
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_da_letto_2o_echo_dot_di_luca_announcements
+    name: Annunci
+    icon: mdi:bullhorn
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.camera_da_letto_2o_echo_dot_di_luca_communications
+    name: Chiamate
+    icon: mdi:phone
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: separator
+    name: Studio
+    icon: mdi:speaker
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: binary_sensor.studio_3o_echo_dot_di_luca_connettivita
+    name: Connessione
+    icon: mdi:wifi
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: button.studio_3o_echo_dot_di_luca_riavvia
+    name: Riavvia
+    icon: mdi:restart
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.studio_3o_echo_dot_di_luca_riavvia
+      confirmation:
+        text: Riavviare l'Echo Studio?
+    button_action:
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.studio_3o_echo_dot_di_luca_riavvia
+        confirmation:
+          text: Riavviare l'Echo Studio?
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.studio_3o_echo_dot_di_luca_drop_in
+    name: Drop-in
+    icon: mdi:phone-in-talk
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.studio_3o_echo_dot_di_luca_announcements
+    name: Annunci
+    icon: mdi:bullhorn
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.studio_3o_echo_dot_di_luca_communications
+    name: Chiamate
+    icon: mdi:phone
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: separator
+    name: Cameretta
+    icon: mdi:speaker
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: binary_sensor.cameretta_echo_dot_di_luca_connettivita
+    name: Connessione
+    icon: mdi:wifi
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: button.cameretta_echo_dot_di_luca_riavvia
+    name: Riavvia
+    icon: mdi:restart
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.cameretta_echo_dot_di_luca_riavvia
+      confirmation:
+        text: Riavviare l'Echo Cameretta?
+    button_action:
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.cameretta_echo_dot_di_luca_riavvia
+        confirmation:
+          text: Riavviare l'Echo Cameretta?
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.cameretta_echo_dot_di_luca_drop_in
+    name: Drop-in
+    icon: mdi:phone-in-talk
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.cameretta_echo_dot_di_luca_announcements
+    name: Annunci
+    icon: mdi:bullhorn
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.cameretta_echo_dot_di_luca_communications
+    name: Chiamate
+    icon: mdi:phone
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.lucalimardo_yahoo_it_default_device
+    name: Dispositivo predefinito
+    icon: mdi:star-outline
+    grid_options:
+      columns: 12

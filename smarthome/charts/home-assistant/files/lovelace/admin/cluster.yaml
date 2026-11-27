@@ -1,0 +1,209 @@
+---
+
+type: grid
+column_span: 3
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Cluster
+    icon: mdi:kubernetes
+    grid_options:
+      columns: full
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tile %}{{ tile(states(''sensor.nodi_pronti'') ~ '' / ''
+      ~ state_attr(''sensor.nodi_pronti'', ''totale''), ''Nodi pronti'', ''mdi:server-network'', ''#66bb6a'')
+      }}'
+    grid_options:
+      columns: 12
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tile %}{{ tile(states(''sensor.pod_attivi''), ''Pod attivi'',
+      ''mdi:cube-outline'', ''#42a5f5'') }}'
+    grid_options:
+      columns: 12
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tile %}{{ tile(states(''sensor.container_in_errore''),
+      ''Container in errore'', ''mdi:alert-circle-outline'', ''#ef5350'') }}'
+    grid_options:
+      columns: 12
+  - type: gauge
+    entity: sensor.cluster_cpu
+    name: CPU
+    min: 0
+    max: 100
+    needle: true
+    segments:
+      - from: 0
+        color: '#66bb6a'
+      - from: 75
+        color: '#ffa726'
+      - from: 90
+        color: '#ef5350'
+    grid_options:
+      columns: 12
+  - type: gauge
+    entity: sensor.cluster_ram
+    name: Memoria
+    min: 0
+    max: 100
+    needle: true
+    segments:
+      - from: 0
+        color: '#66bb6a'
+      - from: 75
+        color: '#ffa726'
+      - from: 90
+        color: '#ef5350'
+    grid_options:
+      columns: 12
+  - type: gauge
+    entity: sensor.cluster_temperatura
+    name: Temperatura max
+    min: 30
+    max: 90
+    needle: true
+    segments:
+      - from: 30
+        color: '#66bb6a'
+      - from: 65
+        color: '#ffa726'
+      - from: 75
+        color: '#ef5350'
+    grid_options:
+      columns: 12
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tabella_nodi %}{{ tabella_nodi() }}'
+    grid_options:
+      columns: full
+    title: Nodi
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import stato %}{{ stato() }}'
+    grid_options:
+      columns: 18
+    title: Stato
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tabella_pod %}{{ tabella_pod() }}'
+    grid_options:
+      columns: 18
+    title: Pod per memoria
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tabella_probe %}{{ tabella_probe() }}'
+    grid_options:
+      columns: full
+    title: Servizi
+  - type: heading
+    heading: Andamento
+    heading_style: subtitle
+    grid_options:
+      columns: full
+  - type: custom:mini-graph-card
+    name: CPU · 24 ore
+    hours_to_show: 24
+    points_per_hour: 4
+    line_width: 2
+    hour24: true
+    decimals: 0
+    entities:
+      - entity: sensor.banana_1_cpu
+        name: banana-1
+        color: '#ffa726'
+      - entity: sensor.banana_2_cpu
+        name: banana-2
+        color: '#26c6da'
+      - entity: sensor.banana_3_cpu
+        name: banana-3
+        color: '#9ccc65'
+      - entity: sensor.banana_4_cpu
+        name: banana-4
+        color: '#ef5350'
+      - entity: sensor.banana_6_cpu
+        name: banana-6
+        color: '#ab47bc'
+      - entity: sensor.minipc_1_cpu
+        name: minipc-1
+        color: '#78909c'
+    show:
+      icon: false
+      legend: true
+      fill: false
+      points: false
+      labels: true
+      state: false
+    grid_options:
+      columns: 12
+    height: 180
+    upper_bound: 100
+    lower_bound: 0
+  - type: custom:mini-graph-card
+    name: Memoria · 24 ore
+    hours_to_show: 24
+    points_per_hour: 4
+    line_width: 2
+    hour24: true
+    decimals: 0
+    entities:
+      - entity: sensor.banana_1_ram
+        name: banana-1
+        color: '#ffa726'
+      - entity: sensor.banana_2_ram
+        name: banana-2
+        color: '#26c6da'
+      - entity: sensor.banana_3_ram
+        name: banana-3
+        color: '#9ccc65'
+      - entity: sensor.banana_4_ram
+        name: banana-4
+        color: '#ef5350'
+      - entity: sensor.banana_6_ram
+        name: banana-6
+        color: '#ab47bc'
+      - entity: sensor.minipc_1_ram
+        name: minipc-1
+        color: '#78909c'
+    show:
+      icon: false
+      legend: true
+      fill: false
+      points: false
+      labels: true
+      state: false
+    grid_options:
+      columns: 12
+    height: 180
+    upper_bound: 100
+    lower_bound: 0
+  - type: custom:mini-graph-card
+    name: Temperatura · 24 ore
+    hours_to_show: 24
+    points_per_hour: 4
+    line_width: 2
+    hour24: true
+    decimals: 0
+    entities:
+      - entity: sensor.banana_1_temperatura
+        name: banana-1
+        color: '#ffa726'
+      - entity: sensor.banana_2_temperatura
+        name: banana-2
+        color: '#26c6da'
+      - entity: sensor.banana_3_temperatura
+        name: banana-3
+        color: '#9ccc65'
+      - entity: sensor.banana_4_temperatura
+        name: banana-4
+        color: '#ef5350'
+      - entity: sensor.banana_6_temperatura
+        name: banana-6
+        color: '#ab47bc'
+      - entity: sensor.minipc_1_temperatura
+        name: minipc-1
+        color: '#78909c'
+    show:
+      icon: false
+      legend: true
+      fill: false
+      points: false
+      labels: true
+      state: false
+    grid_options:
+      columns: 12
+    height: 180

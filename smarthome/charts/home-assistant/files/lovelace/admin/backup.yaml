@@ -1,0 +1,69 @@
+---
+
+type: grid
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Backup
+    icon: mdi:backup-restore
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.backup_last_successful_automatic_backup
+    name: Home Assistant
+    icon: mdi:home-assistant
+    sub_button:
+      - entity: sensor.backup_dimensione_ultimo_backup_automatico_riuscito
+        icon: mdi:harddisk
+        show_state: true
+        show_background: false
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.backup_postgresql
+    name: PostgreSQL
+    icon: mdi:database
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.backup_zigbee2mqtt
+    name: Zigbee2MQTT
+    icon: mdi:zigbee
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.backup_matterbridge
+    name: Matterbridge
+    icon: mdi:bridge
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.backup_jellyfin
+    name: Jellyfin
+    icon: mdi:play-network
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.backup_tvheadend
+    name: Tvheadend
+    icon: mdi:television-classic
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.backup_k0s
+    name: k0s
+    icon: mdi:kubernetes
+    grid_options:
+      columns: 6

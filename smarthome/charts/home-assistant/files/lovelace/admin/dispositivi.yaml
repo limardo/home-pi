@@ -1,0 +1,151 @@
+---
+
+type: grid
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Dispositivi
+    icon: mdi:devices
+  - type: gauge
+    entity: sensor.iphone_di_luca_battery_level
+    name: Luca
+    min: 0
+    max: 100
+    needle: true
+    segments:
+      - from: 0
+        color: '#ef5350'
+      - from: 20
+        color: '#ffa726'
+      - from: 40
+        color: '#66bb6a'
+    grid_options:
+      columns: 4
+  - type: gauge
+    entity: sensor.iphone_di_luisa_battery_level
+    name: Luisa
+    min: 0
+    max: 100
+    needle: true
+    segments:
+      - from: 0
+        color: '#ef5350'
+      - from: 20
+        color: '#ffa726'
+      - from: 40
+        color: '#66bb6a'
+    grid_options:
+      columns: 4
+  - type: gauge
+    entity: sensor.lexmark_mb2236adw_black
+    name: Toner
+    min: 0
+    max: 100
+    needle: true
+    segments:
+      - from: 0
+        color: '#ef5350'
+      - from: 20
+        color: '#ffa726'
+      - from: 40
+        color: '#66bb6a'
+    grid_options:
+      columns: 4
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: binary_sensor.ovunque_connettivita
+    name: Alexa
+    icon: mdi:account-voice
+    tap_action:
+      action: navigate
+      navigation_path: '#alexa'
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#alexa'
+      hold_action:
+        action: more-info
+    sub_button:
+      - entity: binary_sensor.soggiorno_4o_echo_dot_di_luca_connettivita
+        name: Soggiorno
+        show_background: false
+      - entity: binary_sensor.camera_da_letto_2o_echo_dot_di_luca_connettivita
+        name: Camera
+        show_background: false
+      - entity: binary_sensor.studio_3o_echo_dot_di_luca_connettivita
+        name: Studio
+        show_background: false
+      - entity: binary_sensor.cameretta_echo_dot_di_luca_connettivita
+        name: Cameretta
+        show_background: false
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.camera_1_signal_level
+    name: Videocamera
+    icon: mdi:cctv
+    tap_action:
+      action: navigate
+      navigation_path: '#videocamera'
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#videocamera'
+      hold_action:
+        action: more-info
+    sub_button:
+      - entity: switch.camera_1
+        icon: mdi:power
+        show_state: true
+        show_background: false
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: switch.adguard_home_protezione
+    name: AdGuard
+    icon: mdi:shield-check
+    tap_action:
+      action: navigate
+      navigation_path: '#adguard'
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#adguard'
+      hold_action:
+        action: more-info
+    sub_button:
+      - entity: sensor.adguard_home_rapporto_di_query_dns_bloccate
+        icon: mdi:shield-half-full
+        show_state: true
+        show_background: false
+    grid_options:
+      columns: 12
+  - type: entity-filter
+    show_empty: false
+    entities:
+      - update.adguard_home
+      - update.bubble_card
+      - update.button_card
+      - update.clock_weather_card
+      - update.horizon_card
+      - update.mini_graph_card
+      - update.mushroom
+      - update.piantana
+      - update.serranda
+      - update.serranda_3
+      - update.serranda_4
+      - update.serranda_5
+      - update.serranda_cameretta
+    conditions:
+      - condition: state
+        state: 'on'
+    card:
+      type: entities
+      title: Aggiornamenti
+    grid_options:
+      columns: 12

@@ -1,0 +1,76 @@
+---
+
+type: grid
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Zigbee
+    icon: mdi:zigbee
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: binary_sensor.zigbee2mqtt_bridge_connection_state_2
+    name: Bridge
+    icon: mdi:zigbee
+    sub_button:
+      - entity: sensor.zigbee2mqtt_bridge_version_2
+        icon: mdi:tag-outline
+        show_state: true
+        show_background: false
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.zigbee2mqtt_bridge_permit_join_2
+    name: Abbinamento
+    icon: mdi:link-variant
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: button.zigbee2mqtt_bridge_restart_2
+    name: Riavvia
+    icon: mdi:restart
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.zigbee2mqtt_bridge_restart_2
+      confirmation:
+        text: Riavviare Zigbee2MQTT?
+    button_action:
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.zigbee2mqtt_bridge_restart_2
+        confirmation:
+          text: Riavviare Zigbee2MQTT?
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: switch.piantana
+    name: Dispositivi
+    icon: mdi:tune
+    tap_action:
+      action: navigate
+      navigation_path: '#zigbee'
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#zigbee'
+      hold_action:
+        action: more-info
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.zigbee2mqtt_bridge_log_level_2
+    name: Livello di log
+    icon: mdi:text-box-outline
+    grid_options:
+      columns: 12

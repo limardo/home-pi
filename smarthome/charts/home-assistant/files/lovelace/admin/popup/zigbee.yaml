@@ -1,0 +1,137 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#zigbee'
+name: Dispositivi Zigbee
+icon: mdi:zigbee
+cards:
+  - type: custom:bubble-card
+    card_type: separator
+    name: Piantana
+    icon: mdi:floor-lamp
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.piantana_power_on_behavior
+    name: Dopo un blackout
+    icon: mdi:power-plug
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.piantana_external_trigger_mode
+    name: Interruttore
+    icon: mdi:light-switch
+    grid_options:
+      columns: 12
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.piantana_detach_relay_mode
+    name: Relè staccato
+    icon: mdi:electric-switch
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.piantana_network_indicator
+    name: Led di rete
+    icon: mdi:led-on
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.piantana_turbo_mode
+    name: Turbo
+    icon: mdi:rocket-launch-outline
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.piantana_delayed_power_on_state
+    name: Accensione ritardata
+    icon: mdi:timer-outline
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: separator
+    name: Calibrazione serrande
+    icon: mdi:window-shutter-cog
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.serranda_motor_travel_calibration_action
+    name: Studio
+    icon: mdi:window-shutter-cog
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.serranda_motor_travel_calibration_status
+    name: Stato
+    icon: mdi:ruler
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.serranda_motor_travel_calibration_action_3
+    name: Camera
+    icon: mdi:window-shutter-cog
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.serranda_motor_travel_calibration_status_3
+    name: Stato
+    icon: mdi:ruler
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.serranda_motor_travel_calibration_action_5
+    name: Cucina
+    icon: mdi:window-shutter-cog
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.serranda_motor_travel_calibration_status_5
+    name: Stato
+    icon: mdi:ruler
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.serranda_motor_travel_calibration_action_4
+    name: Bagno
+    icon: mdi:window-shutter-cog
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.serranda_motor_travel_calibration_status_4
+    name: Stato
+    icon: mdi:ruler
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: select
+    entity: select.serranda_cameretta_motor_travel_calibration_action
+    name: Cameretta
+    icon: mdi:window-shutter-cog
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.serranda_cameretta_motor_travel_calibration_status
+    name: Stato
+    icon: mdi:ruler
+    grid_options:
+      columns: 6

@@ -1,0 +1,127 @@
+---
+
+type: custom:bubble-card
+card_type: pop-up
+hash: '#adguard'
+name: AdGuard
+icon: mdi:shield-check
+cards:
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tile %}{{ tile(states(''sensor.adguard_home_query_dns'')
+      | int, ''Query oggi'', ''mdi:magnify'', ''#42a5f5'') }}'
+    grid_options:
+      columns: 3
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tile %}{{ tile(states(''sensor.adguard_home_query_dns_bloccate'')
+      | int, ''Bloccate oggi'', ''mdi:shield-off'', ''#ef5350'') }}'
+    grid_options:
+      columns: 3
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tile %}{{ tile(states(''sensor.adguard_home_rapporto_di_query_dns_bloccate'')
+      | round(1) ~ ''%'', ''Bloccate'', ''mdi:percent'', ''#ffa726'') }}'
+    grid_options:
+      columns: 3
+  - type: markdown
+    content: '{% from ''cluster.jinja'' import tile %}{{ tile(states(''sensor.adguard_home_velocita_di_elaborazione_media'')
+      | round(1) ~ '' ms'', ''Tempo medio'', ''mdi:speedometer'', ''#66bb6a'') }}'
+    grid_options:
+      columns: 3
+  - type: custom:mini-graph-card
+    name: Query · 24 ore
+    hours_to_show: 24
+    points_per_hour: 4
+    line_width: 2
+    hour24: true
+    decimals: 0
+    entities:
+      - entity: sensor.adguard_home_query_dns
+        name: Totali
+        color: '#42a5f5'
+      - entity: sensor.adguard_home_query_dns_bloccate
+        name: Bloccate
+        color: '#ef5350'
+    show:
+      icon: false
+      legend: true
+      fill: false
+      points: false
+      labels: true
+    grid_options:
+      columns: 12
+    height: 120
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.adguard_home_protezione
+    name: Protezione
+    icon: mdi:shield-check
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.adguard_home_filtrando
+    name: Filtri
+    icon: mdi:filter
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.adguard_home_navigazione_sicura
+    name: Navigazione sicura
+    icon: mdi:shield-search
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.adguard_home_ricerca_sicura
+    name: Ricerca sicura
+    icon: mdi:magnify
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.adguard_home_controllo_dei_genitori
+    name: Controllo genitori
+    icon: mdi:human-male-child
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: switch.adguard_home_registro_delle_interrogazioni
+    name: Registro query
+    icon: mdi:text-box
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: separator
+    name: Statistiche
+    icon: mdi:chart-bar
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.adguard_home_navigazione_sicura_bloccata
+    name: Siti pericolosi
+    icon: mdi:alert-octagon
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.adguard_home_controllo_genitori_bloccato
+    name: Controllo genitori
+    icon: mdi:human-male-child
+    grid_options:
+      columns: 6
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.adguard_home_ricerche_sicure_applicate
+    name: Ricerche sicure
+    icon: mdi:magnify
+    grid_options:
+      columns: 6

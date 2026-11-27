@@ -1,0 +1,359 @@
+---
+
+rest_command:
+  prometheus:
+    url: >-
+      http://prometheus-kube-prometheus-prometheus.kube-metrics.svc:9090/api/v1/query?query={{ query | urlencode }}
+    timeout: 10
+
+# list attributes for the tables, rewritten every minute: no history needed
+recorder:
+  exclude:
+    entities:
+      - sensor.cluster_nodi
+      - sensor.cluster_pod
+      - sensor.cluster_probe
+
+# every query labels its series with `m`, read by valore() in cluster.jinja
+template:
+  - triggers:
+      - trigger: time_pattern
+        minutes: /1
+    actions:
+      - action: rest_command.prometheus
+        continue_on_error: true
+        data:
+          query: >-
+            label_replace(100 * (1 - avg by (nodename)
+            (rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m])
+            * on (instance) group_left (nodename) node_uname_info{job="node-exporter"})), "m", "cpu", "", "")
+            or label_replace(100 * (1 - node_memory_MemAvailable_bytes{job="node-exporter"}
+            / node_memory_MemTotal_bytes{job="node-exporter"})
+            * on (instance) group_left (nodename) node_uname_info{job="node-exporter"}, "m", "ram", "", "")
+            or label_replace(max by (instance) (node_hwmon_temp_celsius{job="node-exporter"})
+            * on (instance) group_left (nodename) node_uname_info{job="node-exporter"}, "m", "temp", "", "")
+            or label_replace(100 * (1 - node_filesystem_avail_bytes{job="node-exporter",mountpoint="/"}
+            / node_filesystem_size_bytes{job="node-exporter",mountpoint="/"})
+            * on (instance) group_left (nodename) node_uname_info{job="node-exporter"}, "m", "disk", "", "")
+            or label_replace((node_time_seconds{job="node-exporter"} - node_boot_time_seconds{job="node-exporter"})
+            * on (instance) group_left (nodename) node_uname_info{job="node-exporter"}, "m", "uptime", "", "")
+        response_variable: nodi
+      - action: rest_command.prometheus
+        continue_on_error: true
+        data:
+          query: >-
+            label_replace(topk(8, sum by (namespace, pod) (container_memory_working_set_bytes{container!=""}))
+            / 1048576, "m", "mem", "", "")
+            or label_replace(100 * sum by (namespace, pod)
+            (rate(container_cpu_usage_seconds_total{container!=""}[5m])), "m", "cpu", "", "")
+            or label_replace(sum(container_memory_working_set_bytes{container!=""}) / 1048576,
+            "m", "mem_tot", "", "")
+            or label_replace(100 * sum(rate(container_cpu_usage_seconds_total{container!=""}[5m])),
+            "m", "cpu_tot", "", "")
+        response_variable: pods
+      - action: rest_command.prometheus
+        continue_on_error: true
+        data:
+          query: >-
+            label_replace(count(kube_node_status_condition{condition="Ready",status="true"} == 1),
+            "m", "pronti", "", "")
+            or label_replace(count(kube_node_info), "m", "nodi", "", "")
+            or label_replace(count(kube_pod_status_phase{phase="Running"} == 1), "m", "pod", "", "")
+            or label_replace(count(kube_pod_container_status_waiting_reason{reason!="ContainerCreating"} == 1)
+            or vector(0), "m", "errori", "", "")
+            or label_replace(100 * (1 - avg(rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m]))),
+            "m", "cpu", "", "")
+            or label_replace(100 * (1 - sum(node_memory_MemAvailable_bytes{job="node-exporter"})
+            / sum(node_memory_MemTotal_bytes{job="node-exporter"})), "m", "ram", "", "")
+            or label_replace(max(node_hwmon_temp_celsius{job="node-exporter"}), "m", "temp", "", "")
+        response_variable: cluster
+      - action: rest_command.prometheus
+        continue_on_error: true
+        data:
+          query: >-
+            kube_cronjob_status_last_successful_time{cronjob=~".+-backup"}
+            or label_replace(k0s_backup_last_success_timestamp_seconds{job="node-exporter"},
+            "cronjob", "k0s-backup", "", "")
+        response_variable: backups
+      - action: rest_command.prometheus
+        continue_on_error: true
+        data:
+          # `ns` is the Probe's namespace, `infra` for the targets in addons
+          query: >-
+            label_replace(label_replace(
+            label_replace(max by (target, job) (probe_success), "m", "ok", "", "")
+            or label_replace(1000 * max by (target, job) (probe_duration_seconds), "m", "ms", "", "")
+            or label_replace(100 * max by (target, job) (avg_over_time(probe_success[24h])),
+            "m", "uptime", "", ""),
+            "ns", "infra", "", ""), "ns", "$1", "job", "probe/([^/]+)/.*")
+        response_variable: probe
+    sensor:
+      - name: Nodi pronti
+        unique_id: cluster_pronti
+        icon: mdi:server-network
+        attributes:
+          totale: >-
+            {% from 'cluster.jinja' import valore %}{{ valore(cluster, 'nodi') }}
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(cluster, 'pronti') }}
+
+      - name: Pod attivi
+        unique_id: cluster_pod
+        icon: mdi:cube-outline
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(cluster, 'pod') }}
+
+      - name: Container in errore
+        unique_id: cluster_errori
+        icon: mdi:alert-circle-outline
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(cluster, 'errori') }}
+
+      - name: Cluster CPU
+        unique_id: cluster_cpu
+        icon: mdi:cpu-64-bit
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(cluster, 'cpu') }}
+
+      - name: Cluster RAM
+        unique_id: cluster_ram
+        icon: mdi:memory
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(cluster, 'ram') }}
+
+      - name: Cluster temperatura
+        unique_id: cluster_temperatura
+        device_class: temperature
+        unit_of_measurement: °C
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(cluster, 'temp') }}
+
+      - name: Cluster nodi
+        unique_id: cluster_tabella_nodi
+        icon: mdi:server
+        state: >-
+          {{ nodi.content.data.result | map(attribute='metric.nodename') | unique | list | count
+          if nodi is defined and nodi.status == 200 else none }}
+        attributes:
+          nodi: >-
+            {% from 'cluster.jinja' import macro_righe %}{% set righe = macro_righe | as_function %}
+            {{ righe(nodi, 'nodename') }}
+
+      - name: Cluster pod
+        unique_id: cluster_tabella_pod
+        icon: mdi:cube-outline
+        unit_of_measurement: MiB
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(pods, 'mem_tot') }}
+        attributes:
+          cpu: >-
+            {% from 'cluster.jinja' import valore %}{{ valore(pods, 'cpu_tot') }}
+          pod: >-
+            {% from 'cluster.jinja' import macro_per_pod %}{% set per_pod = macro_per_pod | as_function %}
+            {{ per_pod(pods) }}
+
+      - name: Cluster probe
+        unique_id: cluster_tabella_probe
+        icon: mdi:web-check
+        state: >-
+          {{ probe.content.data.result | selectattr('metric.m', 'eq', 'ok')
+          | map(attribute='value') | map('last') | map('float') | sum | int
+          if probe is defined and probe.status == 200 else none }}
+        attributes:
+          probe: >-
+            {% from 'cluster.jinja' import macro_righe %}{% set righe = macro_righe | as_function %}
+            {{ righe(probe, 'target') }}
+
+      - name: banana-1 CPU
+        unique_id: cluster_banana_1_cpu
+        icon: mdi:cpu-64-bit
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'cpu', 'banana-1') }}
+
+      - name: banana-1 RAM
+        unique_id: cluster_banana_1_ram
+        icon: mdi:memory
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'ram', 'banana-1') }}
+
+      - name: banana-1 temperatura
+        unique_id: cluster_banana_1_temp
+        device_class: temperature
+        unit_of_measurement: °C
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'temp', 'banana-1') }}
+
+      - name: banana-2 CPU
+        unique_id: cluster_banana_2_cpu
+        icon: mdi:cpu-64-bit
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'cpu', 'banana-2') }}
+
+      - name: banana-2 RAM
+        unique_id: cluster_banana_2_ram
+        icon: mdi:memory
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'ram', 'banana-2') }}
+
+      - name: banana-2 temperatura
+        unique_id: cluster_banana_2_temp
+        device_class: temperature
+        unit_of_measurement: °C
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'temp', 'banana-2') }}
+
+      - name: banana-3 CPU
+        unique_id: cluster_banana_3_cpu
+        icon: mdi:cpu-64-bit
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'cpu', 'banana-3') }}
+
+      - name: banana-3 RAM
+        unique_id: cluster_banana_3_ram
+        icon: mdi:memory
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'ram', 'banana-3') }}
+
+      - name: banana-3 temperatura
+        unique_id: cluster_banana_3_temp
+        device_class: temperature
+        unit_of_measurement: °C
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'temp', 'banana-3') }}
+
+      - name: banana-4 CPU
+        unique_id: cluster_banana_4_cpu
+        icon: mdi:cpu-64-bit
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'cpu', 'banana-4') }}
+
+      - name: banana-4 RAM
+        unique_id: cluster_banana_4_ram
+        icon: mdi:memory
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'ram', 'banana-4') }}
+
+      - name: banana-4 temperatura
+        unique_id: cluster_banana_4_temp
+        device_class: temperature
+        unit_of_measurement: °C
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'temp', 'banana-4') }}
+
+      - name: banana-6 CPU
+        unique_id: cluster_banana_6_cpu
+        icon: mdi:cpu-64-bit
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'cpu', 'banana-6') }}
+
+      - name: banana-6 RAM
+        unique_id: cluster_banana_6_ram
+        icon: mdi:memory
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'ram', 'banana-6') }}
+
+      - name: banana-6 temperatura
+        unique_id: cluster_banana_6_temp
+        device_class: temperature
+        unit_of_measurement: °C
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'temp', 'banana-6') }}
+
+      - name: minipc-1 CPU
+        unique_id: cluster_minipc_1_cpu
+        icon: mdi:cpu-64-bit
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'cpu', 'minipc-1') }}
+
+      - name: minipc-1 RAM
+        unique_id: cluster_minipc_1_ram
+        icon: mdi:memory
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'ram', 'minipc-1') }}
+
+      - name: minipc-1 temperatura
+        unique_id: cluster_minipc_1_temp
+        device_class: temperature
+        unit_of_measurement: °C
+        state_class: measurement
+        state: >-
+          {% from 'cluster.jinja' import valore %}{{ valore(nodi, 'temp', 'minipc-1') }}
+
+      - name: Backup PostgreSQL
+        unique_id: cluster_postgresql_backup
+        icon: mdi:backup-restore
+        device_class: timestamp
+        state: >-
+          {% from 'cluster.jinja' import backup %}{{ backup(backups, 'postgresql-backup') }}
+
+      - name: Backup Zigbee2MQTT
+        unique_id: cluster_zigbee2mqtt_backup
+        icon: mdi:backup-restore
+        device_class: timestamp
+        state: >-
+          {% from 'cluster.jinja' import backup %}{{ backup(backups, 'zigbee2mqtt-backup') }}
+
+      - name: Backup Matterbridge
+        unique_id: cluster_matterbridge_backup
+        icon: mdi:backup-restore
+        device_class: timestamp
+        state: >-
+          {% from 'cluster.jinja' import backup %}{{ backup(backups, 'matterbridge-backup') }}
+
+      - name: Backup Jellyfin
+        unique_id: cluster_jellyfin_backup
+        icon: mdi:backup-restore
+        device_class: timestamp
+        state: >-
+          {% from 'cluster.jinja' import backup %}{{ backup(backups, 'jellyfin-backup') }}
+
+      - name: Backup Tvheadend
+        unique_id: cluster_tvheadend_backup
+        icon: mdi:backup-restore
+        device_class: timestamp
+        state: >-
+          {% from 'cluster.jinja' import backup %}{{ backup(backups, 'tvheadend-backup') }}
+
+      - name: Backup k0s
+        unique_id: cluster_k0s_backup
+        icon: mdi:backup-restore
+        device_class: timestamp
+        state: >-
+          {% from 'cluster.jinja' import backup %}{{ backup(backups, 'k0s-backup') }}

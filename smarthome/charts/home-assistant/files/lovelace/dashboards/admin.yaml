@@ -2,6 +2,19 @@
 
 title: Amministratore
 views:
-  - !include ../views/devices.yaml
-  - !include ../views/weather.yaml
-  - !include ../views/zigbee.yaml
+  - title: Sistema
+    path: sistema
+    icon: mdi:server
+    type: sections
+    max_columns: 3
+    sections:
+      - !include ../admin/cluster.yaml
+      - !include ../admin/backup.yaml
+      - !include ../admin/zigbee.yaml
+      - !include ../admin/dispositivi.yaml
+      - type: grid
+        cards:
+          - !include ../admin/popup/zigbee.yaml
+          - !include ../admin/popup/alexa.yaml
+          - !include ../admin/popup/videocamera.yaml
+          - !include ../admin/popup/adguard.yaml
