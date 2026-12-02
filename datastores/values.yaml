@@ -5,3 +5,8 @@ global:
 
 postgresql:
   enabled: true
+  tolerations:
+    - key: arch
+      operator: Equal
+      value: amd64
+      effect: NoSchedule

@@ -29,7 +29,7 @@ Apps connect to `postgresql-rw.datastores.svc:5432`.
 
 ## Day to day
 
-- **Give an app a database**: declare it in the app's own chart, with a CNPG `DatabaseRole` and `Database` in the `datastores` namespace (see `apps/templates/_servarr.tpl`). A user can only reach databases named after one of its roles.
+- **Give an app a database**: declare it in the app's own chart, with a CNPG `DatabaseRole` and `Database` in the `datastores` namespace (see `apps/templates/_servarr.tpl`). A user can only reach databases named after one of its roles. Extensions loaded as image volumes (`postgresql.extensions`, today pgvector and VectorChord) are created per database in the `Database` CR.
 - **Open a SQL shell**:
 
   ```bash
@@ -42,4 +42,4 @@ Apps connect to `postgresql-rw.datastores.svc:5432`.
   gunzip -c <db>.sql.gz | kubectl -n datastores exec -i <primary pod> -c postgres -- psql -v ON_ERROR_STOP=1 -d <db>
   ```
 
-  The primary is the pod with `role=primary`: `kubectl -n datastores get pods -l role=primary`.
+  The primary is the pod with `role=primary`: `kubectl -n datastores get pods -l role=primary`. A large dump piped through `kubectl exec -i` can be cut off halfway, leaving the data without indexes: copy it into the pod's `/run` with `kubectl cp` and restore from there, adding `--single-transaction`.

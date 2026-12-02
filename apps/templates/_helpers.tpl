@@ -52,6 +52,10 @@ spec:
     - backendRefs:
         - name: {{ .Chart.Name }}
           port: {{ .Values.http.port }}
+      {{- with .Values.routeFilters }}
+      filters:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
 {{- end }}
 
 {{- define "apps.pvc" -}}

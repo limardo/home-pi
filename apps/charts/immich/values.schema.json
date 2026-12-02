@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "immich",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "required": [
+        "nfs",
+        "gateway",
+        "postgresql"
+      ],
+      "properties": {
+        "nfs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "server"
+          ],
+          "properties": {
+            "server": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "gateway": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "namespace"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "namespace": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "postgresql": {
+          "type": "object",
+          "required": [
+            "namespace"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "chart": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "http": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "port"
+      ],
+      "properties": {
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      }
+    },
+    "hostnames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cluster"
+      ],
+      "properties": {
+        "cluster": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "nodeSelector": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "tolerations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "nfs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "libraryPath"
+      ],
+      "properties": {
+        "libraryPath": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      }
+    },
+    "librarySize": {
+      "type": "string",
+      "minLength": 1
+    },
+    "maxBodySize": {
+      "type": "string",
+      "minLength": 1
+    },
+    "routeFilters": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "config": {
+      "description": "Values of the official immich chart",
+      "type": "object"
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "required": [
+    "global",
+    "name",
+    "chart",
+    "version",
+    "http",
+    "hostnames",
+    "database",
+    "nodeSelector",
+    "tolerations",
+    "nfs",
+    "librarySize",
+    "maxBodySize",
+    "routeFilters",
+    "config",
+    "probe"
+  ]
+}

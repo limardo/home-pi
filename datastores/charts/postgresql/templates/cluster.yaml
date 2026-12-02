@@ -13,6 +13,14 @@ spec:
     parameters:
       {{- toYaml . | nindent 6 }}
     {{- end }}
+    {{- with .Values.sharedPreloadLibraries }}
+    shared_preload_libraries:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.extensions }}
+    extensions:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     # A user reaches only databases named after a role it belongs to
     pg_hba:
       - host all backup all scram-sha-256

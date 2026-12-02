@@ -1,0 +1,146 @@
+---
+global:
+  nfs:
+    server: 192.168.x.x
+  gateway:
+    name: gateway
+    namespace: gateway-namespace
+  postgresql:
+    namespace: datastores
+
+name: immich
+chart: oci://ghcr.io/immich-app/immich-charts/immich
+version: 0.13.4
+
+http:
+  port: 2283
+hostnames:
+  - immich.example.local
+
+database:
+  cluster: postgresql
+
+nodeSelector: {}
+tolerations: []
+
+nfs:
+  libraryPath: /path/to/photo/immich
+
+# Not enforced on NFS
+librarySize: 500Gi
+
+# 0 is unlimited: each video is uploaded in one request
+maxBodySize: '0'
+
+routeFilters:
+  - type: ExtensionRef
+    extensionRef:
+      group: gateway.nginx.org
+      kind: SnippetsFilter
+      name: immich
+
+# Values of the official chart; the template overrides some of them
+config:
+  immich:
+    metrics:
+      enabled: true
+    # Makes the system settings read only in the UI
+    configuration:
+      backup:
+        database:
+          enabled: false
+      job:
+        faceDetection:
+          concurrency: 1
+        smartSearch:
+          concurrency: 1
+        thumbnailGeneration:
+          concurrency: 1
+        videoConversion:
+          concurrency: 1
+        metadataExtraction:
+          concurrency: 1
+      ffmpeg:
+        threads: 2
+        accel: vaapi
+        accelDecode: true
+      storageTemplate:
+        enabled: true
+        template: '{{y}}/{{y}}-{{MM}}/{{filename}}'
+
+  valkey:
+    enabled: true
+    controllers:
+      main:
+        containers:
+          main:
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+
+  server:
+    # 992 is the render group of /dev/dri on minipc-1
+    defaultPodOptions:
+      securityContext:
+        supplementalGroups:
+          - 992
+    persistence:
+      dri:
+        type: hostPath
+        hostPath: /dev/dri
+        globalMounts:
+          - path: /dev/dri
+    controllers:
+      main:
+        strategy: Recreate
+        containers:
+          main:
+            securityContext:
+              privileged: true
+            probes:
+              liveness:
+                spec:
+                  timeoutSeconds: 10
+                  failureThreshold: 6
+              readiness:
+                spec:
+                  timeoutSeconds: 10
+            resources:
+              requests:
+                cpu: 200m
+                memory: 768Mi
+              limits:
+                cpu: 2000m
+                memory: 2Gi
+    serviceMonitor:
+      main:
+        labels:
+          release: prometheus
+
+  machine-learning:
+    controllers:
+      main:
+        strategy: Recreate
+        containers:
+          main:
+            probes:
+              liveness:
+                spec:
+                  timeoutSeconds: 10
+                  failureThreshold: 6
+              readiness:
+                spec:
+                  timeoutSeconds: 10
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                cpu: 1000m
+                memory: 2Gi
+
+probe:
+  url: http://immich.{{ .Release.Namespace }}.svc.cluster.local:2283/api/server/ping

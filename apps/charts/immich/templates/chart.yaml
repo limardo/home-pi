@@ -1,0 +1,38 @@
+{{- $name := .Chart.Name }}
+{{- /* Without IMMICH_HOST the metrics of v3.4.2 answer 400 (immich-app/immich#33466) */}}
+{{- $env := dict
+  "DB_HOSTNAME" (printf "%s-rw.%s.svc" .Values.database.cluster .Values.global.postgresql.namespace)
+  "DB_USERNAME" $name
+  "DB_DATABASE_NAME" $name
+  "DB_PASSWORD" (dict "valueFrom" (dict "secretKeyRef" (dict "name" (printf "%s-database" $name) "key" "password")))
+  "DB_SSL_MODE" "require"
+  "TZ" "Europe/Rome"
+  "IMMICH_HOST" "0.0.0.0"
+}}
+{{- $overrides := dict
+  "controllers" (dict "main" (dict "containers" (dict "main" (dict "image" (dict "tag" .Chart.AppVersion)))))
+  "defaultPodOptions" (dict
+    "nodeSelector" .Values.nodeSelector
+    "tolerations" .Values.tolerations
+    "securityContext" (dict "runAsUser" 1000 "runAsGroup" 1000 "fsGroup" 1000))
+  "immich" (dict "persistence" (dict "library" (dict "existingClaim" $name)))
+  "server" (dict
+    "controllers" (dict "main" (dict "containers" (dict "main" (dict "env" $env))))
+    "defaultPodOptions" (dict "annotations" (dict "checksum/database" (include "immich.databasePassword" . | sha256sum)))
+    "service" (dict "main" (dict "forceRename" $name)))
+}}
+apiVersion: helm.k0sproject.io/v1beta1
+kind: Chart
+metadata:
+  name: {{ .Values.name }}
+  namespace: kube-system
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  releaseName: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+  chartName: {{ .Values.chart }}
+  version: {{ .Values.version | quote }}
+  forceUpgrade: false
+  values: |
+    {{- toYaml (mergeOverwrite (deepCopy .Values.config) $overrides) | nindent 4 }}

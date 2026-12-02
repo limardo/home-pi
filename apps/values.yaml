@@ -66,3 +66,15 @@ flaresolverr:
       operator: Equal
       value: amd64
       effect: NoSchedule
+
+immich:
+  enabled: true
+  hostnames:
+    - immich.apps.local
+  nodeSelector:
+    kubernetes.io/arch: amd64
+  tolerations:
+    - key: arch
+      operator: Equal
+      value: amd64
+      effect: NoSchedule

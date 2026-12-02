@@ -30,3 +30,6 @@ dependencies:
   - name: flaresolverr
     version: 0.1.0
     condition: flaresolverr.enabled
+  - name: immich
+    version: 0.1.0
+    condition: immich.enabled

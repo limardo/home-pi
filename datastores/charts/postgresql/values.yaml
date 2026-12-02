@@ -28,6 +28,20 @@ parameters:
   autovacuum_vacuum_scale_factor: '0.05'
   autovacuum_analyze_scale_factor: '0.02'
 
+sharedPreloadLibraries:
+  - vchord.so
+extensions:
+  - name: pgvector
+    image:
+      reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie
+  - name: vchord
+    image:
+      reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1
+    dynamic_library_path:
+      - /usr/lib/postgresql/18/lib
+    extension_control_path:
+      - /usr/share/postgresql/18/
+
 nodeSelector: {}
 tolerations: []
 
@@ -37,7 +51,7 @@ resources:
     memory: 256Mi
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 1Gi
 
 backup:
   schedule: '0 3 * * *'

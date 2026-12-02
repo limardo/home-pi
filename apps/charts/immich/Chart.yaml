@@ -1,0 +1,7 @@
+---
+apiVersion: v2
+name: immich
+description: Photo and video library, installed by k0s from the official chart
+type: application
+version: 0.1.0
+appVersion: v3.4.2

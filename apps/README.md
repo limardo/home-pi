@@ -1,6 +1,6 @@
 # apps
 
-Installs self-hosted apps: radarr, sonarr, lidarr, prowlarr, configarr, flaresolverr, slskd and soulsync. It needs [addons](../addons/) and [datastores](../datastores/): the *arr apps store their data in the shared PostgreSQL.
+Installs self-hosted apps: radarr, sonarr, lidarr, prowlarr, configarr, flaresolverr, slskd, soulsync and immich. It needs [addons](../addons/) and [datastores](../datastores/): the *arr apps and immich store their data in the shared PostgreSQL.
 
 ## Configure
 
@@ -29,6 +29,10 @@ soulsync:
   nfs:
     downloadsPath: /path/to/downloads
     musicPath: /path/to/music
+
+immich:
+  nfs:
+    libraryPath: /path/to/photo/immich   # create it owned by 1000:1000
 
 configarr:
   downloadClient:

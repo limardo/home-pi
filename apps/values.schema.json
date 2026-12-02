@@ -101,6 +101,9 @@
     },
     "flaresolverr": {
       "$ref": "#/definitions/subchart"
+    },
+    "immich": {
+      "$ref": "#/definitions/subchart"
     }
   },
   "definitions": {
