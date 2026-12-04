@@ -102,6 +102,9 @@
     "flaresolverr": {
       "$ref": "#/definitions/subchart"
     },
+    "transmission": {
+      "$ref": "#/definitions/subchart"
+    },
     "immich": {
       "$ref": "#/definitions/subchart"
     }

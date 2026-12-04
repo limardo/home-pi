@@ -1,6 +1,6 @@
 # apps
 
-Installs self-hosted apps: radarr, sonarr, lidarr, prowlarr, configarr, flaresolverr, slskd, soulsync and immich. It needs [addons](../addons/) and [datastores](../datastores/): the *arr apps and immich store their data in the shared PostgreSQL.
+Installs self-hosted apps: radarr, sonarr, lidarr, prowlarr, configarr, flaresolverr, transmission, slskd, soulsync and immich. It needs [addons](../addons/) and [datastores](../datastores/): the *arr apps and immich store their data in the shared PostgreSQL.
 
 ## Configure
 
@@ -30,14 +30,19 @@ soulsync:
     downloadsPath: /path/to/downloads
     musicPath: /path/to/music
 
+transmission:
+  nfs:
+    configPath: /path/to/transmission
+    downloadsPath: /path/to/downloads
+
 immich:
   nfs:
     libraryPath: /path/to/photo/immich   # create it owned by 1000:1000
 
 configarr:
   downloadClient:
-    host: 192.168.x.x                 # download client used by radarr and sonarr
-    remotePath: /path/on/the/client/   # mapped to the local downloads folder
+    host: transmission.apps.svc.cluster.local   # download client used by radarr, sonarr and prowlarr
+    remotePath: /downloads/                     # mapped to the local downloads folder
   repos:
     path: /path/to/configarr           # git cache of TRaSH Guides
 ```
@@ -59,7 +64,7 @@ kubectl -n apps create secret generic jellyfin-apikey --from-env-file=<file>
 
 Optional: `configarr-secrets`, with a `secrets.yml` key for the parts of the prowlarr configuration that are not in `charts/configarr/files/`. Without it, those parts are left as they are.
 
-API keys and database passwords of the *arr apps are generated on the first install and kept across upgrades.
+API keys and database passwords of the *arr apps, and the Transmission RPC password (`transmission-rpc`, keys `USER`/`PASS`), are generated on the first install and kept across upgrades.
 
 ## Deploy
 

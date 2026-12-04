@@ -48,6 +48,16 @@ spec:
                   value: "true"
                 - name: SECRETS_LOCATION
                   value: /app/secrets/secrets.yml
+                - name: TRANSMISSION_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: transmission-rpc
+                      key: USER
+                - name: TRANSMISSION_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: transmission-rpc
+                      key: PASS
                 {{- range list "radarr" "sonarr" "lidarr" "prowlarr" "jellyfin" }}
                 {{- if dig . true $.Values.instances }}
                 - name: {{ . | upper }}_API_KEY

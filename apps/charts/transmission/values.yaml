@@ -1,0 +1,54 @@
+---
+global:
+  nfs:
+    server: 192.168.x.x
+  gateway:
+    name: gateway
+    namespace: gateway-namespace
+
+image:
+  repository: lscr.io/linuxserver/transmission
+  pullPolicy: IfNotPresent
+
+http:
+  port: 9091
+peerPort: 51413
+hostnames:
+  - transmission.example.local
+
+rpc:
+  username: transmission
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 512Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+
+startupProbe:
+  tcpSocket:
+    port: http
+  periodSeconds: 10
+  failureThreshold: 30
+livenessProbe:
+  tcpSocket:
+    port: http
+  periodSeconds: 20
+readinessProbe:
+  tcpSocket:
+    port: http
+  periodSeconds: 20
+
+nfs:
+  configPath: /path/to/config
+  downloadsPath: /path/to/downloads
+
+# the web UI answers 401 without credentials
+probe:
+  url: http://transmission.{{ .Release.Namespace }}.svc.cluster.local:9091/transmission/web/
+  module: http_4xx_ok

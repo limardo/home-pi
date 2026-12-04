@@ -1,0 +1,7 @@
+---
+apiVersion: v2
+name: transmission
+description: Transmission (BitTorrent client)
+type: application
+version: 0.1.0
+appVersion: '4.1.4-r0-ls372'

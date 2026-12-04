@@ -47,6 +47,11 @@ prowlarr:
   hostnames:
     - prowlarr.apps.local
 
+transmission:
+  enabled: true
+  hostnames:
+    - transmission.apps.local
+
 configarr:
   enabled: true
   instances:

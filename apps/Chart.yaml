@@ -24,6 +24,9 @@ dependencies:
   - name: prowlarr
     version: 0.1.0
     condition: prowlarr.enabled
+  - name: transmission
+    version: 0.1.0
+    condition: transmission.enabled
   - name: configarr
     version: 0.1.0
     condition: configarr.enabled

@@ -63,6 +63,8 @@ prowlarr:
         {{- end }}
 
     download_clients:
+      # without it an existing client keeps its stored, possibly empty, password
+      update_password_on_test_fail: true
       data:
         - <<: *transmission
           fields:
