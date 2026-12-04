@@ -37,6 +37,9 @@ spec:
           env:
             - name: SLSKD_REMOTE_CONFIGURATION
               value: "true"
+            # retention has no env var: it lives in this YAML
+            - name: SLSKD_CONFIG
+              value: /config/slskd.yml
             - name: SLSKD_NO_HTTPS
               value: "true"
             - name: SLSKD_HTTP_PORT
@@ -81,6 +84,9 @@ spec:
           volumeMounts:
             - name: app
               mountPath: /app
+            - name: config
+              mountPath: /config
+              readOnly: true
             - name: downloads
               mountPath: /downloads
             - name: music
@@ -90,6 +96,9 @@ spec:
         - name: app
           persistentVolumeClaim:
             claimName: {{ .Chart.Name }}
+        - name: config
+          configMap:
+            name: {{ .Chart.Name }}
         - name: downloads
           nfs:
             server: {{ .Values.global.nfs.server }}

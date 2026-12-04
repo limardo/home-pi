@@ -171,13 +171,18 @@
         },
         "metrics": {
           "type": "boolean"
+        },
+        "incompleteRetention": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
         "description",
         "shareFilters",
         "upload",
-        "metrics"
+        "metrics",
+        "incompleteRetention"
       ]
     },
     "probe": {

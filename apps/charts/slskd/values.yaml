@@ -27,6 +27,8 @@ settings:
     # KiB/s
     speedLimit: 1000
   metrics: true
+  # minutes; partial downloads are never cleaned otherwise and fill /app
+  incompleteRetention: 4320
 
 resources:
   limits:
