@@ -28,7 +28,7 @@ charts:
     name: nginx
     chart: oci://ghcr.io/nginx/charts/nginx-gateway-fabric
     # Pinned: k0s panics resolving "latest" from OCI. Apply the new CRDs with --server-side before changing it
-    version: 2.7.2
+    version: 2.9.1
     metrics:
       enabled: true
     gateway:

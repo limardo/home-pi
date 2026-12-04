@@ -4,4 +4,4 @@ name: zigbee2mqtt
 description: Zigbee2MQTT chart for SmartHome
 type: application
 version: 0.1.0
-appVersion: '2.14.3'
+appVersion: '2.14.4'

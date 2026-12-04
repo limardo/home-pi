@@ -7,7 +7,7 @@ charts:
     name: csi-driver-nfs
     chart: csi-driver-nfs/csi-driver-nfs
     repository: https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts
-    version: 4.13.4
+    version: 4.13.6
     config:
       kubeletDir: /var/lib/k0s/kubelet
       controller:
