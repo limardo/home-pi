@@ -51,6 +51,8 @@ transmission:
   enabled: true
   hostnames:
     - transmission.apps.local
+  rpc:
+    username: admin
 
 configarr:
   enabled: true
