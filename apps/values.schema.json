@@ -110,6 +110,9 @@
     },
     "vaultwarden": {
       "$ref": "#/definitions/subchart"
+    },
+    "netbird": {
+      "$ref": "#/definitions/subchart"
     }
   },
   "definitions": {

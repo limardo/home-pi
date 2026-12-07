@@ -1,0 +1,104 @@
+{{- $name := printf "%s-dashboard" .Chart.Name -}}
+{{- $host := first .Values.hostnames -}}
+{{- with .Values.dashboard -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: dashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "netbird.dashboardLabels" $ | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "apps.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: dashboard
+    spec:
+      automountServiceAccountToken: false
+      {{- with .nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # The rootless image rewrites its nginx config and html at start: they are writable by group 0 only
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 0
+      containers:
+        - name: dashboard
+          image: "{{ .image.repository }}:{{ .image.tag }}"
+          imagePullPolicy: {{ .image.pullPolicy }}
+          env:
+            - name: TZ
+              value: Europe/Rome
+            - name: NETBIRD_MGMT_API_ENDPOINT
+              value: https://{{ $host }}
+            - name: NETBIRD_MGMT_GRPC_API_ENDPOINT
+              value: https://{{ $host }}
+            - name: AUTH_AUDIENCE
+              value: netbird-dashboard
+            - name: AUTH_CLIENT_ID
+              value: netbird-dashboard
+            - name: AUTH_CLIENT_SECRET
+              value: ""
+            - name: AUTH_AUTHORITY
+              value: https://{{ $host }}/oauth2
+            - name: USE_AUTH0
+              value: "false"
+            - name: AUTH_SUPPORTED_SCOPES
+              value: openid profile email groups
+            - name: AUTH_REDIRECT_URI
+              value: /nb-auth
+            - name: AUTH_SILENT_REDIRECT_URI
+              value: /nb-silent-auth
+            - name: LETSENCRYPT_DOMAIN
+              value: none
+          ports:
+            - name: http
+              containerPort: {{ .http.port }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+          resources:
+            {{- toYaml .resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ .http.port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "netbird.dashboardLabels" $ | nindent 4 }}
+{{- end }}

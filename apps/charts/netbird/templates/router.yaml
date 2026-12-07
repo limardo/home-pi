@@ -1,0 +1,85 @@
+{{- $name := printf "%s-router" .Chart.Name -}}
+{{- with .Values.router -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: router
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "netbird.routerLabels" $ | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "apps.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: router
+    spec:
+      automountServiceAccountToken: false
+      {{- with .nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      hostAliases:
+        - ip: {{ $.Values.gatewayAddress }}
+          hostnames:
+            {{- range $.Values.hostnames }}
+            - {{ . | quote }}
+            {{- end }}
+      containers:
+        - name: router
+          image: "{{ .image.repository }}:{{ $.Chart.AppVersion }}"
+          imagePullPolicy: {{ .image.pullPolicy }}
+          env:
+            - name: TZ
+              value: Europe/Rome
+            - name: NB_MANAGEMENT_URL
+              value: https://{{ first $.Values.hostnames }}
+            - name: NB_HOSTNAME
+              value: {{ $name }}
+            # One-off key: it only registers the peer, whose identity then lives in the volume
+            - name: NB_SETUP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Chart.Name }}-setup-key
+                  key: setupKey
+          securityContext:
+            # WireGuard interface, nftables masquerade and ip_forward in the pod's netns
+            privileged: true
+          resources:
+            {{- toYaml .resources | nindent 12 }}
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/netbird
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: {{ $name }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  storageClassName: {{ $.Values.storage.storageClass }}
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .storage.size }}
+{{- end }}

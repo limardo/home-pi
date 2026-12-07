@@ -1,0 +1,141 @@
+{{- $name := printf "%s-server" .Chart.Name -}}
+{{- with .Values.server -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "netbird.serverLabels" $ | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "apps.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: server
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") $ | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      {{- with .nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # The OAuth brokers call the embedded IdP on its public URL
+      hostAliases:
+        - ip: {{ $.Values.gatewayAddress }}
+          hostnames:
+            {{- range $.Values.hostnames }}
+            - {{ . | quote }}
+            {{- end }}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: server
+          image: "{{ .image.repository }}:{{ $.Chart.AppVersion }}"
+          imagePullPolicy: {{ .image.pullPolicy }}
+          env:
+            - name: TZ
+              value: Europe/Rome
+            # Env only: config.yaml has no setting for it
+            - name: NB_MCP_ENABLED
+              value: "true"
+          ports:
+            - name: http
+              containerPort: {{ .http.port }}
+              protocol: TCP
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+            - name: stun
+              containerPort: {{ $.Values.stun.port }}
+              protocol: UDP
+          startupProbe:
+            httpGet:
+              path: /oauth2/.well-known/openid-configuration
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /oauth2/.well-known/openid-configuration
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /oauth2/.well-known/openid-configuration
+              port: http
+            periodSeconds: 20
+          resources:
+            {{- toYaml .resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/netbird
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/netbird
+      volumes:
+        - name: config
+          secret:
+            secretName: {{ $.Chart.Name }}-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $.Chart.Name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ .http.port }}
+      targetPort: http
+      protocol: TCP
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+      protocol: TCP
+  selector:
+    {{- include "netbird.serverLabels" $ | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Chart.Name }}-stun
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+  annotations:
+    metallb.universe.tf/loadBalancerIPs: {{ $.Values.stun.loadBalancerIP }}
+spec:
+  type: LoadBalancer
+  # STUN answers with the address it sees: SNAT would hide the client's
+  externalTrafficPolicy: Local
+  ports:
+    - name: stun
+      port: {{ $.Values.stun.port }}
+      targetPort: stun
+      protocol: UDP
+  selector:
+    {{- include "netbird.serverLabels" $ | nindent 4 }}
+{{- end }}
+---
+{{ include "apps.pvc" . }}

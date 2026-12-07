@@ -1,0 +1,158 @@
+{{- /* Not apps.httproute: two backends, plus gRPC; paths as in NetBird's own nginx example */ -}}
+{{- $server := printf "%s-server" .Chart.Name -}}
+{{- /* nginx-gateway-fabric matches only Exact service and method. From shared/{management,signal}/proto
+of the appVersion: check them on every upgrade, a missing method falls through to the dashboard */ -}}
+{{- $grpc := dict
+  "signalexchange.SignalExchange" (list "Send" "ConnectStream")
+  "management.ManagementService" (list "Login" "Sync" "GetServerKey" "isHealthy" "GetDeviceAuthorizationFlow"
+    "GetPKCEAuthorizationFlow" "SyncMeta" "Logout" "Job" "ExtendAuthSession" "CreateExpose" "RenewExpose" "StopExpose") -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: {{ .Chart.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.global.gateway.name }}
+      namespace: {{ .Values.global.gateway.namespace }}
+  hostnames:
+    {{- range .Values.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        {{- range $service, $methods := $grpc }}
+        {{- range $methods }}
+        - method:
+            service: {{ $service }}
+            method: {{ . }}
+        {{- end }}
+        {{- end }}
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.nginx.org
+            kind: SnippetsFilter
+            name: {{ .Chart.Name }}-grpc
+      backendRefs:
+        - name: {{ $server }}
+          port: {{ .Values.server.http.port }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Chart.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.global.gateway.name }}
+      namespace: {{ .Values.global.gateway.namespace }}
+  hostnames:
+    {{- range .Values.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /relay
+        - path:
+            type: PathPrefix
+            value: /ws-proxy
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.nginx.org
+            kind: SnippetsFilter
+            name: {{ .Chart.Name }}-websocket
+      backendRefs:
+        - name: {{ $server }}
+          port: {{ .Values.server.http.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/mcp
+        # MCP OAuth discovery: the dashboard would answer them with its HTML
+        - path:
+            type: Exact
+            value: /.well-known/oauth-protected-resource/api/mcp
+        - path:
+            type: Exact
+            value: /.well-known/oauth-authorization-server/api/mcp/auth
+        - path:
+            type: Exact
+            value: /.well-known/openid-configuration/api/mcp/auth
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.nginx.org
+            kind: SnippetsFilter
+            name: {{ .Chart.Name }}-mcp
+      backendRefs:
+        - name: {{ $server }}
+          port: {{ .Values.server.http.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+        - path:
+            type: PathPrefix
+            value: /oauth2
+      backendRefs:
+        - name: {{ $server }}
+          port: {{ .Values.server.http.port }}
+    - backendRefs:
+        - name: {{ .Chart.Name }}-dashboard
+          port: {{ .Values.dashboard.http.port }}
+---
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsFilter
+metadata:
+  name: {{ .Chart.Name }}-grpc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  snippets:
+    # Peers keep their signal and management streams open: the 60 s default cuts them
+    - context: http.server.location
+      value: |
+        grpc_read_timeout 1d;
+        grpc_send_timeout 1d;
+        grpc_socket_keepalive on;
+---
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsFilter
+metadata:
+  name: {{ .Chart.Name }}-websocket
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  snippets:
+    # Relayed connections are long-lived WebSockets
+    - context: http.server.location
+      value: |
+        proxy_read_timeout 1d;
+        proxy_send_timeout 1d;
+---
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsFilter
+metadata:
+  name: {{ .Chart.Name }}-mcp
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  snippets:
+    # The gateway Service has externalTrafficPolicy Local, so nginx sees the client IP
+    - context: http.server.location
+      value: |
+        {{- range .Values.mcp.allowedNetworks }}
+        allow {{ . }};
+        {{- end }}
+        deny all;

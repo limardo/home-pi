@@ -1,0 +1,62 @@
+{{- $host := first .Values.hostnames -}}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Chart.Name }}-keys
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+type: Opaque
+data:
+  {{- range $key := list "authSecret" "storeEncryptionKey" "sessionCookieEncryptionKey" }}
+  {{ $key }}: {{ include "netbird.key" (list $ $key) | b64enc }}
+  {{- end }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Chart.Name }}-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  config.yaml: |
+    server:
+      listenAddress: ":{{ .Values.server.http.port }}"
+      exposedAddress: "https://{{ $host }}:443"
+      stunPorts:
+        - {{ .Values.stun.port }}
+      metricsPort: 9090
+      healthcheckAddress: ":9000"
+      logLevel: info
+      logFile: console
+      authSecret: {{ include "netbird.key" (list . "authSecret") | quote }}
+      dataDir: /var/lib/netbird
+      disableAnonymousMetrics: true
+      auth:
+        issuer: "https://{{ $host }}/oauth2"
+        signKeyRefreshEnabled: true
+        sessionCookieEncryptionKey: {{ include "netbird.key" (list . "sessionCookieEncryptionKey") | quote }}
+        dashboardRedirectURIs:
+          - "https://{{ $host }}/nb-auth"
+          - "https://{{ $host }}/nb-silent-auth"
+        cliRedirectURIs:
+          - "http://localhost:53000/"
+      reverseProxy:
+        trustedHTTPProxies:
+          {{- toYaml .Values.trustedProxies | nindent 10 }}
+        trustedPeers:
+          {{- toYaml .Values.trustedProxies | nindent 10 }}
+      store:
+        engine: postgres
+        dsn: {{ include "netbird.dsn" (list . .Chart.Name) | quote }}
+        # A base64-encoded 32-byte key
+        encryptionKey: {{ include "netbird.key" (list . "storeEncryptionKey") | b64enc | quote }}
+      activityStore:
+        engine: postgres
+        dsn: {{ include "netbird.dsn" (list . .Chart.Name) | quote }}
+      # Dex keeps its own tables, so it gets its own database
+      authStore:
+        engine: postgres
+        dsn: {{ include "netbird.dsn" (list . (printf "%s-idp" .Chart.Name)) | quote }}

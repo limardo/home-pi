@@ -88,3 +88,8 @@ immich:
 
 vaultwarden:
   enabled: true
+
+netbird:
+  enabled: true
+  trustedProxies:
+    - 10.244.0.0/16

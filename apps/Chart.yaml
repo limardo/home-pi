@@ -39,3 +39,6 @@ dependencies:
   - name: vaultwarden
     version: 0.1.0
     condition: vaultwarden.enabled
+  - name: netbird
+    version: 0.1.0
+    condition: netbird.enabled

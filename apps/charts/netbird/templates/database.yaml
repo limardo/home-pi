@@ -1,0 +1,48 @@
+{{- $pg := .Values.global.postgresql -}}
+{{- range $role := splitList " " (include "netbird.databases" $) }}
+{{- $password := include "netbird.databasePassword" (list $ $role) }}
+{{- range $namespace := list $pg.namespace $.Release.Namespace }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $role }}-database
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+type: kubernetes.io/basic-auth
+data:
+  username: {{ $role | b64enc }}
+  password: {{ $password | b64enc }}
+{{- end }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: {{ $role }}
+  namespace: {{ $pg.namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+spec:
+  cluster:
+    name: {{ $pg.cluster }}
+  name: {{ $role }}
+  login: true
+  passwordSecret:
+    name: {{ $role }}-database
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: {{ $role }}
+  namespace: {{ $pg.namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+spec:
+  cluster:
+    name: {{ $pg.cluster }}
+  name: {{ $role }}
+  owner: {{ $role }}
+  databaseReclaimPolicy: retain
+{{- end }}
