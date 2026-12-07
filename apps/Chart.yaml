@@ -36,3 +36,6 @@ dependencies:
   - name: immich
     version: 0.1.0
     condition: immich.enabled
+  - name: vaultwarden
+    version: 0.1.0
+    condition: vaultwarden.enabled

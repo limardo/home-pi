@@ -1,0 +1,45 @@
+---
+global:
+  nfs:
+    server: 192.168.x.x
+  gateway:
+    name: gateway
+    namespace: gateway-namespace
+  postgresql:
+    host: postgresql.example.svc
+    namespace: postgresql-namespace
+    cluster: postgresql
+
+image:
+  repository: vaultwarden/server
+  pullPolicy: IfNotPresent
+
+http:
+  port: 8080
+# The first one is DOMAIN: it must be HTTPS, the web vault needs WebCrypto
+hostnames:
+  - vaultwarden.example.local
+
+# Without SMTP, a user invited from the admin panel registers directly
+signupsAllowed: false
+
+admin:
+  allowedNetworks:
+    - 192.168.x.x/24
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+
+nfs:
+  dataPath: /path/to/data
+
+probe:
+  url: http://vaultwarden.{{ .Release.Namespace }}.svc.cluster.local:8080/alive

@@ -85,3 +85,6 @@ immich:
       operator: Equal
       value: amd64
       effect: NoSchedule
+
+vaultwarden:
+  enabled: true

@@ -1,0 +1,16 @@
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsFilter
+metadata:
+  name: {{ .Chart.Name }}-admin
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  snippets:
+    # The gateway Service has externalTrafficPolicy Local, so nginx sees the client IP
+    - context: http.server.location
+      value: |
+        {{- range .Values.admin.allowedNetworks }}
+        allow {{ . }};
+        {{- end }}
+        deny all;

@@ -1,0 +1,47 @@
+{{- $name := .Chart.Name -}}
+{{- $pg := .Values.global.postgresql -}}
+{{- $password := include "vaultwarden.databasePassword" . -}}
+{{- range list $pg.namespace .Release.Namespace }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}-database
+  namespace: {{ . }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+type: kubernetes.io/basic-auth
+data:
+  username: {{ $name | b64enc }}
+  password: {{ $password }}
+{{- end }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: {{ $name }}
+  namespace: {{ $pg.namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  cluster:
+    name: {{ $pg.cluster }}
+  name: {{ $name }}
+  login: true
+  passwordSecret:
+    name: {{ $name }}-database
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: {{ $name }}
+  namespace: {{ $pg.namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+spec:
+  cluster:
+    name: {{ $pg.cluster }}
+  name: {{ $name }}
+  owner: {{ $name }}
+  databaseReclaimPolicy: retain

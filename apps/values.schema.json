@@ -107,6 +107,9 @@
     },
     "immich": {
       "$ref": "#/definitions/subchart"
+    },
+    "vaultwarden": {
+      "$ref": "#/definitions/subchart"
     }
   },
   "definitions": {
