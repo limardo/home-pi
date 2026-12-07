@@ -207,6 +207,12 @@ spec:
             frrk8s:
               enabled: false
             speaker:
+              # Without it minipc-1 has no speaker: a LoadBalancer with externalTrafficPolicy Local is not announced for its pods
+              tolerations:
+                - key: arch
+                  operator: Equal
+                  value: amd64
+                  effect: NoSchedule
               resources:
                 requests:
                   memory: 64Mi
