@@ -13,6 +13,7 @@ image:
 http:
   port: 9091
 peerPort: 51413
+peerLoadBalancerIP: 192.168.x.x
 hostnames:
   - transmission.example.local
 
