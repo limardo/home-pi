@@ -12,6 +12,8 @@ image:
 
 http:
   port: 5030
+peerPort: 50300
+peerLoadBalancerIP: 192.168.x.x
 hostnames:
   - slskd.example.local
 

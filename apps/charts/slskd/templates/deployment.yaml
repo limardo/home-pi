@@ -52,6 +52,8 @@ spec:
               value: Disk
             - name: SLSKD_SHARE_CACHE_RETENTION
               value: "1440"
+            - name: SLSKD_SLSK_LISTEN_PORT
+              value: {{ .Values.peerPort | quote }}
             - name: SLSKD_SLSK_DESCRIPTION
               value: {{ .Values.settings.description | quote }}
             - name: SLSKD_SHARE_FILTER
@@ -72,6 +74,9 @@ spec:
           ports:
             - name: http
               containerPort: {{ .Values.http.port }}
+              protocol: TCP
+            - name: peer
+              containerPort: {{ .Values.peerPort }}
               protocol: TCP
           startupProbe:
             {{- toYaml .Values.startupProbe | nindent 12 }}
