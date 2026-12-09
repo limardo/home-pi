@@ -32,13 +32,6 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      # The OAuth brokers call the embedded IdP on its public URL
-      hostAliases:
-        - ip: {{ $.Values.gatewayAddress }}
-          hostnames:
-            {{- range $.Values.hostnames }}
-            - {{ . | quote }}
-            {{- end }}
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000

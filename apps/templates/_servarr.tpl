@@ -28,6 +28,33 @@
 - name: {{ $prefix }}__POSTGRES__{{ . | upper }}DB
   value: {{ $.Chart.Name }}-{{ . }}
 {{- end }}
+{{- with .Values.trustedProxies }}
+# The gateway's X-Forwarded-Proto tells the app it is served over HTTPS, as the OIDC redirect URI needs
+- name: {{ $prefix }}__SERVER__TRUSTEDNETWORKS
+  value: {{ join "," . }}
+{{- end }}
+{{- with .Values.oidc }}
+{{- /* Every request comes from the gateway's private IP: DisabledForLocalAddresses would skip the login */}}
+- name: {{ $prefix }}__AUTH__METHOD
+  value: Oidc
+- name: {{ $prefix }}__AUTH__REQUIRED
+  value: Enabled
+- name: {{ $prefix }}__AUTH__OIDCAUTHORITY
+  value: {{ .issuer }}
+- name: {{ $prefix }}__AUTH__OIDCCLIENTID
+  valueFrom:
+    secretKeyRef:
+      name: {{ $.Chart.Name }}-oidc
+      key: client-id
+- name: {{ $prefix }}__AUTH__OIDCCLIENTSECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ $.Chart.Name }}-oidc
+      key: client-secret
+# The only user let in: their verified email or sub
+- name: {{ $prefix }}__AUTH__OIDCUSERIDENTIFIER
+  value: {{ .userIdentifier }}
+{{- end }}
 {{- end }}
 
 {{/* The *arr answer 400 "Invalid Hostname" to an IP Host header, as kubelet probes send */}}

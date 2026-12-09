@@ -87,10 +87,6 @@
         "minLength": 1
       }
     },
-    "gatewayAddress": {
-      "type": "string",
-      "minLength": 1
-    },
     "mcp": {
       "type": "object",
       "additionalProperties": false,
@@ -360,7 +356,6 @@
   "required": [
     "hostnames",
     "trustedProxies",
-    "gatewayAddress",
     "mcp",
     "server",
     "storage",

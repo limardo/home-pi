@@ -5,7 +5,7 @@
   "grafana" (dict
     "persistence" (dict "storageClassName" $charts.grafana.storageClass.name)
     "admin" (dict "existingSecret" $charts.grafana.admin.secretName "userKey" "user" "passwordKey" "password")
-    "route" (dict "main" (dict "parentRefs" (list (dict "name" $gateway.name "namespace" $gateway.namespace "sectionName" "http"))))
+    "route" (dict "main" (dict "parentRefs" (list (dict "name" $gateway.name "namespace" $gateway.namespace "sectionName" "https"))))
     "datasources" (dict "datasources.yaml" (include "observability.yamlFile" (dict "ctx" . "path" "files/grafana/datasources/datasources.yaml") | fromYaml))
     "alerting" (dict
       "contactpoints.yaml" (tpl (required "files/grafana/alerting/contactpoints.yaml not found" (.Files.Get "files/grafana/alerting/contactpoints.yaml")) . | fromYaml)

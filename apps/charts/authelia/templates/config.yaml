@@ -1,0 +1,42 @@
+{{- $portal := first .Values.hostnames -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+data:
+  configuration.yml: |
+    theme: auto
+    server:
+      address: tcp://:{{ .Values.http.port }}/
+    log:
+      level: info
+    totp:
+      issuer: {{ $portal }}
+    webauthn:
+      enable_passkey_login: true
+    authentication_backend:
+      # Authelia rewrites the file on a password change; edits made on the NAS need a pod restart
+      file:
+        path: /users/users.yml
+    password_policy:
+      zxcvbn:
+        enabled: true
+        min_score: 3
+    # No forward-auth: only the OpenID Connect clients' policies apply
+    access_control:
+      default_policy: two_factor
+    session:
+      cookies:
+        - domain: {{ regexReplaceAll "^[^.]+\\." $portal "" }}
+          authelia_url: https://{{ $portal }}
+    storage:
+      postgres:
+        address: tcp://{{ .Values.global.postgresql.host }}:5432
+        database: {{ .Chart.Name }}
+        username: {{ .Chart.Name }}
+    notifier:
+      smtp:
+        address: {{ .Values.smtp.address }}

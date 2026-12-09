@@ -1,0 +1,67 @@
+---
+global:
+  nfs:
+    server: 192.168.x.x
+  gateway:
+    name: gateway
+    namespace: gateway-namespace
+  postgresql:
+    host: postgresql.example.svc
+    namespace: postgresql-namespace
+    cluster: postgresql
+
+image:
+  repository: authelia/authelia
+  pullPolicy: IfNotPresent
+
+http:
+  port: 9091
+# The first one is the portal; the session cookie is set on its parent domain
+hostnames:
+  - auth.example.local
+
+smtp:
+  address: submission://smtp.example.local:587
+
+oidc:
+  # Keyed by client_id; each gets the Secret <id>-oidc in its namespace
+  clients:
+    grafana:
+      redirectUris:
+        - https://grafana.example.local/login/generic_oauth
+    immich:
+      redirectUris:
+        - https://immich.example.local/auth/login
+    radarr:
+      redirectUris:
+        - https://radarr.example.local/signin-oidc
+    soulsync:
+      redirectUris:
+        - https://soulsync.example.local/api/auth/oidc/callback
+    jellyfin:
+      redirectUris:
+        - https://jellyfin.example.local/sso/OIDC/Callback/authelia
+    netbird:
+      redirectUris:
+        - https://vpn.example.local/oauth2/callback
+    vaultwarden:
+      redirectUris:
+        - https://vault.example.local/identity/connect/oidc-signin
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 20m
+    memory: 64Mi
+
+# users.yml, owned by 1000
+nfs:
+  usersPath: /path/to/users
+
+nodeSelector: {}
+tolerations: []
+
+probe:
+  url: http://authelia.{{ .Release.Namespace }}.svc.cluster.local:9091/api/health

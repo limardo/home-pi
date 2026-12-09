@@ -15,10 +15,16 @@
     "nodeSelector" .Values.nodeSelector
     "tolerations" .Values.tolerations
     "securityContext" (dict "runAsUser" 1000 "runAsGroup" 1000 "fsGroup" 1000))
-  "immich" (dict "persistence" (dict "library" (dict "existingClaim" $name)))
+  "immich" (dict
+    "persistence" (dict "library" (dict "existingClaim" $name))
+    "configurationKind" "Secret"
+    "existingConfiguration" (printf "%s-config" $name))
   "server" (dict
     "controllers" (dict "main" (dict "containers" (dict "main" (dict "env" $env))))
-    "defaultPodOptions" (dict "annotations" (dict "checksum/database" (include "immich.databasePassword" . | sha256sum)))
+    "defaultPodOptions" (dict
+      "annotations" (dict
+        "checksum/database" (include "immich.databasePassword" . | sha256sum)
+        "checksum/config" (include "immich.configuration" . | sha256sum)))
     "service" (dict "main" (dict "forceRename" $name)))
 }}
 apiVersion: helm.k0sproject.io/v1beta1
@@ -35,4 +41,6 @@ spec:
   version: {{ .Values.version | quote }}
   forceUpgrade: false
   values: |
-    {{- toYaml (mergeOverwrite (deepCopy .Values.config) $overrides) | nindent 4 }}
+    {{- $config := deepCopy .Values.config }}
+    {{- $_ := unset $config.immich "configuration" }}
+    {{- toYaml (mergeOverwrite $config $overrides) | nindent 4 }}

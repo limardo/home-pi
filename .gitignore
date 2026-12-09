@@ -146,4 +146,5 @@ cython_debug/
 # custom
 secrets/
 .claude/secrets/
+.claude/launch.json
 kubeconfig

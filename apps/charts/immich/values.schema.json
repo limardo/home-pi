@@ -94,6 +94,14 @@
         "minLength": 1
       }
     },
+    "allowedNetworks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Client networks allowed through the gateway (AccessPolicy); empty: no restriction"
+    },
     "database": {
       "type": "object",
       "additionalProperties": false,
@@ -104,6 +112,19 @@
         "cluster": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "oidc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer"
+      ],
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "pattern": "^https://"
         }
       }
     },
@@ -173,7 +194,9 @@
     "version",
     "http",
     "hostnames",
+    "allowedNetworks",
     "database",
+    "oidc",
     "nodeSelector",
     "tolerations",
     "nfs",

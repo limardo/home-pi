@@ -8,3 +8,8 @@ argument_specs:
         type: str
         required: true
         description: Name of a workerProfiles entry in the controller k0s.yaml.
+      worker_nameservers:
+        type: list
+        elements: str
+        required: true
+        description: DNS servers written to /etc/k0s/resolv.conf, the resolvConf of every worker profile.

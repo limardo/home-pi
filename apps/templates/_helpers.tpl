@@ -121,3 +121,29 @@ spec:
       interval: 60s
 {{- end }}
 {{- end }}
+
+{{- define "apps.accesspolicy" -}}
+{{- with .Values.allowedNetworks }}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: AccessPolicy
+metadata:
+  name: {{ $.Chart.Name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+spec:
+  action: Allow
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: {{ $.Chart.Name }}
+  rules:
+    {{- range $i, $network := . }}
+    - name: network-{{ $i }}
+      source:
+        type: IPAddress
+        ipAddress:
+          address: {{ $network | quote }}
+    {{- end }}
+{{- end }}
+{{- end }}

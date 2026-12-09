@@ -1,0 +1,79 @@
+{{- include "authelia.keys" . -}}
+{{- $keys := .Values._keys -}}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Chart.Name }}-oidc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  oidc.yml: |
+    definitions:
+      user_attributes:
+        {{- range $id, $client := .Values.oidc.clients }}
+        {{- range $claim, $expression := $client.claims }}
+        {{ $id }}_{{ $claim }}:
+          expression: {{ $expression | quote }}
+        {{- end }}
+        {{- end }}
+    identity_providers:
+      oidc:
+        hmac_secret: {{ get $keys "oidc-hmac-secret" | b64dec | quote }}
+        jwks:
+          - key_id: main
+            algorithm: RS256
+            use: sig
+            key: |
+              {{- get $keys "oidc-jwks-key" | b64dec | nindent 14 }}
+        # Clients that read the user from the ID token, not the userinfo endpoint, need these claims there
+        claims_policies:
+          {{- range $id, $client := .Values.oidc.clients }}
+          {{ $id }}:
+            id_token: [email, email_verified, name, preferred_username, groups{{ range $claim, $_ := $client.claims }}, {{ $claim }}{{ end }}]
+            {{- with $client.claims }}
+            custom_claims:
+              {{- range $claim, $_ := . }}
+              {{ $claim }}:
+                attribute: {{ $id }}_{{ $claim }}
+              {{- end }}
+            {{- end }}
+          {{- end }}
+        scopes:
+          {{- range $id, $client := .Values.oidc.clients }}
+          {{- with $client.claims }}
+          {{ $id }}:
+            claims: [{{ keys . | sortAlpha | join ", " }}]
+          {{- end }}
+          {{- end }}
+        authorization_policies:
+          {{- range $id, $client := .Values.oidc.clients }}
+          {{ $id }}:
+            default_policy: deny
+            rules:
+              - policy: two_factor
+                subject:
+                  {{- range $client.allowedGroups }}
+                  - group:{{ . }}
+                  {{- end }}
+          {{- end }}
+        clients:
+          {{- range $id, $client := .Values.oidc.clients }}
+          - client_id: {{ $id }}
+            client_name: {{ $client.name }}
+            client_secret: {{ get $keys (printf "oidc-client-%s-digest" $id) | b64dec | quote }}
+            public: false
+            authorization_policy: {{ $id }}
+            require_pkce: true
+            pkce_challenge_method: S256
+            redirect_uris:
+              {{- toYaml $client.redirectUris | nindent 14 }}
+            scopes: [openid, profile, email, groups{{ if $client.claims }}, {{ $id }}{{ end }}]
+            response_types: [code]
+            grant_types: [authorization_code]
+            access_token_signed_response_alg: none
+            userinfo_signed_response_alg: none
+            token_endpoint_auth_method: {{ $client.tokenEndpointAuthMethod }}
+            claims_policy: {{ $id }}
+          {{- end }}

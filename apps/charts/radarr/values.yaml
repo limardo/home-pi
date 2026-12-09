@@ -18,6 +18,19 @@ http:
   port: 7878
 hostnames:
   - radarr.example.local
+allowedNetworks: []
+
+routeFilters:
+  - type: ExtensionRef
+    extensionRef:
+      group: gateway.nginx.org
+      kind: SnippetsFilter
+      name: radarr
+
+trustedProxies: []
+oidc:
+  issuer: https://auth.example.local
+  userIdentifier: user@example.local
 
 databases:
   - main

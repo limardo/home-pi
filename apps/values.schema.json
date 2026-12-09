@@ -113,6 +113,9 @@
     },
     "netbird": {
       "$ref": "#/definitions/subchart"
+    },
+    "authelia": {
+      "$ref": "#/definitions/subchart"
     }
   },
   "definitions": {

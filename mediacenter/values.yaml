@@ -20,8 +20,6 @@ tvheadend:
 
 jellyfin:
   enabled: true
-  hostnames:
-    - jellyfin.mediacenter.local
   nodeSelector:
     kubernetes.io/arch: amd64
   tolerations:

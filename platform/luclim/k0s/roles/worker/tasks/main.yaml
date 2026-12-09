@@ -14,6 +14,19 @@
     group: root
     mode: '0755'
 
+# Kubelet hands it to CoreDNS: a public resolver answers the gateway's own hostnames with the WAN IP, which the modem does not hairpin
+- name: Write the resolv.conf for pods
+  become: true
+  ansible.builtin.copy:
+    content: |
+      {% for nameserver in worker_nameservers %}
+      nameserver {{ nameserver }}
+      {% endfor %}
+    dest: /etc/k0s/resolv.conf
+    owner: root
+    group: root
+    mode: '0644'
+
 - name: Create join token
   become: true
   ansible.builtin.command:

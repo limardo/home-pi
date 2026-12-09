@@ -90,6 +90,14 @@
         "minLength": 1
       }
     },
+    "allowedNetworks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Client networks allowed through the gateway (AccessPolicy); empty: no restriction"
+    },
     "nodeSelector": {
       "type": "object",
       "additionalProperties": {
@@ -143,6 +151,7 @@
     "version",
     "config",
     "hostnames",
+    "allowedNetworks",
     "nodeSelector",
     "tolerations",
     "backup"

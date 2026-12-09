@@ -16,9 +16,13 @@ http:
   port: 2283
 hostnames:
   - immich.example.local
+allowedNetworks: []
 
 database:
   cluster: postgresql
+
+oidc:
+  issuer: https://auth.example.local
 
 nodeSelector: {}
 tolerations: []
@@ -44,7 +48,7 @@ config:
   immich:
     metrics:
       enabled: true
-    # Makes the system settings read only in the UI
+    # Makes the system settings read only in the UI; rendered into the Secret immich-config
     configuration:
       backup:
         database:
@@ -64,6 +68,12 @@ config:
         threads: 2
         accel: vaapi
         accelDecode: true
+      # Client secret and issuer come from the template; the scope named like the client carries immich_role
+      oauth:
+        enabled: true
+        clientId: immich
+        buttonText: Login with Authelia
+        scope: openid email profile immich
       storageTemplate:
         enabled: true
         template: '{{y}}/{{y}}-{{MM}}/{{filename}}'

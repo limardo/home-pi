@@ -23,6 +23,10 @@ hostnames:
 # Without SMTP, a user invited from the admin panel registers directly
 signupsAllowed: false
 
+# SSO sits beside the password login, and the master password still decrypts the vault
+oidc:
+  issuer: https://auth.example.local
+
 admin:
   allowedNetworks:
     - 192.168.x.x/24

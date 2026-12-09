@@ -1,0 +1,23 @@
+{{- with .Values.charts.grafana.allowedNetworks }}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: AccessPolicy
+metadata:
+  name: grafana
+  namespace: {{ include "addons.namespace" $ }}
+  labels:
+    {{- include "addons.labels" (dict "ctx" $ "name" "grafana") | nindent 4 }}
+spec:
+  action: Allow
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: grafana
+  rules:
+    {{- range $i, $network := . }}
+    - name: network-{{ $i }}
+      source:
+        type: IPAddress
+        ipAddress:
+          address: {{ $network | quote }}
+    {{- end }}
+{{- end }}

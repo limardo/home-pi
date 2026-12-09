@@ -30,12 +30,6 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      hostAliases:
-        - ip: {{ $.Values.gatewayAddress }}
-          hostnames:
-            {{- range $.Values.hostnames }}
-            - {{ . | quote }}
-            {{- end }}
       containers:
         - name: router
           image: "{{ .image.repository }}:{{ $.Chart.AppVersion }}"

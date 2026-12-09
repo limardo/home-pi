@@ -53,10 +53,9 @@ radarr:
 
     delay_profiles: *delay_profiles
 
+    # Authentication is set by radarr's env (OIDC), which wins over the stored config
     host_config:
-      authenticationMethod: forms
-      authenticationRequired: disabledForLocalAddresses
-      allowedHosts: "*.{{ .Release.Namespace }}.local,*.{{ .Release.Namespace }}.svc.cluster.local"
+      allowedHosts: "{{ join "," .Values.radarr.hostnames }},*.{{ .Release.Namespace }}.svc.cluster.local"
 
     notifications:
       data:

@@ -17,8 +17,6 @@ slskd:
 
 soulsync:
   enabled: true
-  hostnames:
-    - soulsync.apps.local
   nodeSelector:
     kubernetes.io/arch: amd64
   tolerations:
@@ -29,8 +27,8 @@ soulsync:
 
 radarr:
   enabled: true
-  hostnames:
-    - radarr.apps.local
+  trustedProxies:
+    - 10.244.0.0/16
 
 sonarr:
   enabled: true
@@ -76,8 +74,6 @@ flaresolverr:
 
 immich:
   enabled: true
-  hostnames:
-    - immich.apps.local
   nodeSelector:
     kubernetes.io/arch: amd64
   tolerations:
@@ -93,3 +89,47 @@ netbird:
   enabled: true
   trustedProxies:
     - 10.244.0.0/16
+
+authelia:
+  enabled: true
+  smtp:
+    address: submission://smtp.gmail.com:587
+  oidc:
+    clients:
+      grafana:
+        name: Grafana
+        namespace: kube-observability
+        tokenEndpointAuthMethod: client_secret_basic
+        allowedGroups: [admins, residents]
+      immich:
+        name: Immich
+        namespace: apps
+        tokenEndpointAuthMethod: client_secret_post
+        allowedGroups: [admins, residents, externals]
+        claims:
+          immich_role: '"admins" in groups ? "admin" : "user"'
+      radarr:
+        name: Radarr
+        namespace: apps
+        tokenEndpointAuthMethod: client_secret_post
+        allowedGroups: [admins, residents]
+      soulsync:
+        name: SoulSync
+        namespace: apps
+        tokenEndpointAuthMethod: client_secret_basic
+        allowedGroups: [admins, residents]
+      jellyfin:
+        name: Jellyfin
+        namespace: mediacenter
+        tokenEndpointAuthMethod: client_secret_basic
+        allowedGroups: [admins, residents, externals]
+      netbird:
+        name: NetBird
+        namespace: apps
+        tokenEndpointAuthMethod: client_secret_basic
+        allowedGroups: [admins, residents]
+      vaultwarden:
+        name: Vaultwarden
+        namespace: apps
+        tokenEndpointAuthMethod: client_secret_basic
+        allowedGroups: [admins, residents]

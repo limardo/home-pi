@@ -18,9 +18,6 @@ hostnames:
 trustedProxies:
   - 10.0.0.0/16
 
-# The gateway's LAN address, for hostAliases: pods may resolve the hostnames to the public IP, which the modem does not hairpin
-gatewayAddress: 192.168.x.x
-
 # Client networks allowed on /api/mcp and its OAuth discovery paths
 mcp:
   allowedNetworks:
@@ -54,7 +51,7 @@ stun:
 dashboard:
   image:
     repository: netbirdio/dashboard
-    tag: v2.100.0-rootless
+    tag: v2.101.0-rootless
     pullPolicy: IfNotPresent
   http:
     port: 8080
@@ -72,9 +69,9 @@ router:
   image:
     repository: netbirdio/netbird
     pullPolicy: IfNotPresent
-  # Only the peer's config.json
+  # Only the peer's config, but ext4 below ~512Mi gets a journal too small for delayed writes: the kernel drops them at unmount
   storage:
-    size: 100Mi
+    size: 512Mi
   resources:
     limits:
       cpu: 500m

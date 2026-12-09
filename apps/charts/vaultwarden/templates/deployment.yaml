@@ -43,6 +43,20 @@ spec:
               value: {{ .Values.http.port | quote }}
             - name: SIGNUPS_ALLOWED
               value: {{ .Values.signupsAllowed | quote }}
+            - name: SSO_ENABLED
+              value: "true"
+            - name: SSO_AUTHORITY
+              value: {{ .Values.oidc.issuer }}
+            - name: SSO_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Chart.Name }}-oidc
+                  key: client-id
+            - name: SSO_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Chart.Name }}-oidc
+                  key: client-secret
             # Argon2 hash from `vaultwarden hash`, applied by hand from secrets/
             - name: ADMIN_TOKEN
               valueFrom:

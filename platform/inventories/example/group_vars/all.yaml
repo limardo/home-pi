@@ -7,3 +7,6 @@ os_release_upgrade: false
 os_timezone: Etc/UTC
 
 k0s_version: v1.37.2+k0s.1
+
+worker_nameservers:
+  - 192.168.x.x

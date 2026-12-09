@@ -1,0 +1,26 @@
+{{- include "authelia.keys" . -}}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Chart.Name }}-keys
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "apps.labels" . | nindent 4 }}
+type: Opaque
+# Losing storage-encryption-key makes the TOTP and WebAuthn data in the database unreadable
+data:
+  {{- toYaml .Values._keys | nindent 2 }}
+{{- range $id, $client := .Values.oidc.clients }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $id }}-oidc
+  namespace: {{ $client.namespace }}
+  labels:
+    {{- include "apps.labels" $ | nindent 4 }}
+type: Opaque
+data:
+  client-id: {{ $id | b64enc }}
+  client-secret: {{ get $.Values._keys (printf "oidc-client-%s-secret" $id) }}
+{{- end }}

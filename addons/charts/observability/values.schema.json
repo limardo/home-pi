@@ -149,6 +149,15 @@
           "description": "Grafana alert recipient (files/grafana/alerting/contactpoints.yaml)",
           "type": "string",
           "minLength": 1
+        },
+        "allowedNetworks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Client networks allowed on Grafana's HTTPRoute (AccessPolicy)"
         }
       },
       "if": {

@@ -118,6 +118,19 @@
     "signupsAllowed": {
       "type": "boolean"
     },
+    "oidc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer"
+      ],
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      }
+    },
     "admin": {
       "type": "object",
       "additionalProperties": false,
@@ -184,6 +197,7 @@
     "http",
     "hostnames",
     "signupsAllowed",
+    "oidc",
     "admin",
     "resources",
     "nodeSelector",

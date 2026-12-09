@@ -38,6 +38,10 @@ jellyfin:
   host: jellyfin.example.svc.cluster.local
   port: 8096
 
+radarr:
+  hostnames:
+    - radarr.example.local
+
 language: 5
 
 repos:
