@@ -29,6 +29,7 @@ In `inventories/home/hosts`, list your machines in the `minipc`, `raspberry` and
 | `os_timezone` | `group_vars/all.yaml` | Timezone (default `Etc/UTC`) |
 | `os_release_upgrade` | `group_vars/all.yaml` | `true` to allow distribution release upgrades |
 | `k0s_version` | `group_vars/all.yaml` | k0s version to install |
+| `worker_nameservers` | `group_vars/all.yaml` | DNS servers written to `/etc/k0s/resolv.conf`, the upstream resolvers of the pods |
 | `hostname_name` | host | Hostname to set |
 | `os_data_disk` | host | Optional disk to format and mount for Longhorn |
 | `os_data_disk_mount` | host | Its mount point (default `/srv/data`) |

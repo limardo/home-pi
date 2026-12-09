@@ -26,6 +26,9 @@
     - condition: state
       entity_id: timer.termostato
       state: active
+    # going unavailable drops preset_mode too: that is no user change
+    - condition: template
+      value_template: "{{ trigger.to_state.state not in ['unavailable', 'unknown'] }}"
   actions:
     - action: timer.cancel
       target:

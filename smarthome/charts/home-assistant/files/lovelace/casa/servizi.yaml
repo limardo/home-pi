@@ -80,8 +80,7 @@ cards:
       | float(0) | round(1) }} % bloccate'
     button_action:
       tap_action:
-        action: perform-action
-        perform_action: script.adguard_pausa
+        action: toggle
     grid_options:
       columns: 6
   - type: custom:mini-graph-card

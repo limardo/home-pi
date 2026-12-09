@@ -18,6 +18,12 @@
       "additionalProperties": {
         "$ref": "#/definitions/chart"
       }
+    },
+    "recurringJobs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/recurringJob"
+      }
     }
   },
   "definitions": {
@@ -70,6 +76,42 @@
         "required": [
           "repository"
         ]
+      }
+    },
+    "recurringJob": {
+      "description": "Entry of .Values.recurringJobs: becomes a Longhorn RecurringJob",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "cron",
+        "groups",
+        "retain",
+        "concurrency"
+      ],
+      "properties": {
+        "task": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cron": {
+          "type": "string",
+          "minLength": 1
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "retain": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     }
   },

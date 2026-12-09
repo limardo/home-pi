@@ -1,0 +1,14 @@
+{{- /* On a new cluster k0s installs Longhorn after this release: no CRD yet */ -}}
+{{- if .Capabilities.APIVersions.Has "longhorn.io/v1beta2/RecurringJob" }}
+{{- range $name, $job := .Values.recurringJobs }}
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Values.namespace }}
+spec:
+  name: {{ $name }}
+  {{- toYaml $job | nindent 2 }}
+{{- end }}
+{{- end }}

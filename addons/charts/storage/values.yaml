@@ -1,6 +1,15 @@
 ---
 namespace: ''
 
+# Rebuilds leave system snapshots under the volume head that only a trim can shrink
+recurringJobs:
+  trim:
+    task: filesystem-trim
+    cron: '0 3 * * 0'
+    groups: [default]
+    retain: 0
+    concurrency: 1
+
 charts:
   nfs:
     enabled: true

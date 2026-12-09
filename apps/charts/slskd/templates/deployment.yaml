@@ -16,6 +16,8 @@ spec:
     metadata:
       labels:
         {{- include "apps.labels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
       automountServiceAccountToken: false
       {{- with .Values.nodeSelector }}
@@ -35,8 +37,9 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
+            # The config file is a read-only ConfigMap
             - name: SLSKD_REMOTE_CONFIGURATION
-              value: "true"
+              value: "false"
             # retention has no env var: it lives in this YAML
             - name: SLSKD_CONFIG
               value: /config/slskd.yml

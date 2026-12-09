@@ -48,16 +48,19 @@ spec:
                   value: "true"
                 - name: SECRETS_LOCATION
                   value: /app/secrets/secrets.yml
+                # Optional: without transmission the client keeps its stored credentials
                 - name: TRANSMISSION_USERNAME
                   valueFrom:
                     secretKeyRef:
                       name: transmission-rpc
                       key: USER
+                      optional: true
                 - name: TRANSMISSION_PASSWORD
                   valueFrom:
                     secretKeyRef:
                       name: transmission-rpc
                       key: PASS
+                      optional: true
                 {{- range list "radarr" "sonarr" "lidarr" "prowlarr" "jellyfin" }}
                 {{- if dig . true $.Values.instances }}
                 - name: {{ . | upper }}_API_KEY

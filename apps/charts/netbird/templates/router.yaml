@@ -47,6 +47,7 @@ spec:
                 secretKeyRef:
                   name: {{ $.Chart.Name }}-setup-key
                   key: setupKey
+                  optional: true
           securityContext:
             # WireGuard interface, nftables masquerade and ip_forward in the pod's netns
             privileged: true
