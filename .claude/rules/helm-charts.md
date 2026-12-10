@@ -12,7 +12,7 @@
 - Templates render `nodeSelector` and `tolerations` inside `{{- with }}`, so empty values omit the key: operators such as CNPG compare `[]`/`{}` with their stored `nil` and recreate the pods forever.
 
 ## Schemas
-- Each subchart has a `values.schema.json` with `additionalProperties: false` and `required` for every key the templates read.
+- Each subchart has a `values.schema.json` with `additionalProperties: false` and `required` for every key the templates read; the exception is a block rendered whole for the app to read (Home Assistant's `secrets`), which accepts extra string keys.
 
 ## Templates
 - Service, HTTPRoute and PVC come from the shared helpers in `templates/_helpers.tpl`, included in one line.
@@ -30,6 +30,8 @@
 - No credential in any chart file.
 - Generated values (apikeys, DB passwords) are created by the chart and kept with `lookup`.
 - Values Helm cannot own are applied by hand from `secrets/`, git-ignored.
+- Personal data (people's names, e-mail addresses, and entity or device ids built from them) never lives in a chart file: Home Assistant files read it with `!secret`, from keys in `values.local.yaml`.
+- `!secret` replaces a whole YAML value and never reaches inside Jinja: a template derives the entity from one it already has (a person's tracker, a device's entities) instead of naming it.
 
 ## Comments
 - English only, and only where the code would otherwise be changed wrongly. No section headers, per-define descriptions or history.
