@@ -43,12 +43,12 @@ cards:
       columns: 6
   - type: custom:bubble-card
     card_type: media-player
-    entity: media_player.fire_tv_stick_di_luca_2
+    entity: !secret firetv_2
     name: Jellyfin
     cover_background: true
     visibility:
       - condition: state
-        entity: media_player.fire_tv_stick_di_luca_2
+        entity: !secret firetv_2
         state:
           - playing
           - paused

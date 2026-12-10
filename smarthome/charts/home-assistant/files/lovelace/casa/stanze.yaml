@@ -14,7 +14,7 @@ cards:
         navigation_path: '#soggiorno'
     grid_options:
       columns: 6
-    entity: sensor.soggiorno_4o_echo_dot_di_luca_temperatura
+    entity: !secret soggiorno_temperatura
     state_content: state
   - type: custom:bubble-card
     card_type: button
@@ -38,7 +38,7 @@ cards:
         navigation_path: '#camera'
     grid_options:
       columns: 6
-    entity: sensor.camera_da_letto_2o_echo_dot_di_luca_temperatura
+    entity: !secret camera_temperatura
     state_content: state
   - type: custom:bubble-card
     card_type: button
@@ -62,7 +62,7 @@ cards:
         navigation_path: '#studio'
     grid_options:
       columns: 6
-    entity: sensor.studio_3o_echo_dot_di_luca_temperatura
+    entity: !secret studio_temperatura
     state_content: state
   - type: custom:bubble-card
     card_type: button

@@ -34,3 +34,11 @@ Festivo
 ~ ('domani' if g == 1 else 'tra ' ~ g ~ ' giorni') }}
 {%- endif -%}
 {%- endmacro -%}
+
+{%- macro batteria(persona) -%}
+{#- found through the person's phone, so no device name lives in git -#}
+{%- set t = (state_attr(persona, 'device_trackers') or []) | first -%}
+{%- set b = (device_entities(device_id(t)) | select('match', 'sensor[.]')
+  | select('search', '_battery_level$') | first) if t else none -%}
+{{ states(b) if b else '?' }}
+{%- endmacro -%}

@@ -9,22 +9,22 @@ cards:
   - type: custom:bubble-card
     card_type: button
     button_type: state
-    entity: sensor.soggiorno_4o_echo_dot_di_luca_temperatura
+    entity: !secret soggiorno_temperatura
     name: Temperatura
     icon: mdi:thermometer
     sub_button:
-      - entity: sensor.soggiorno_4o_echo_dot_di_luca_illuminamento
+      - entity: !secret soggiorno_illuminamento
         icon: mdi:brightness-5
         state_content: state
         show_background: false
-      - entity: binary_sensor.soggiorno_4o_echo_dot_di_luca_movimento
+      - entity: !secret soggiorno_movimento
         icon: mdi:motion-sensor
         state_content: state
         show_background: false
   - type: custom:mini-graph-card
     name: Ultime 24 ore
     entities:
-      - entity: sensor.soggiorno_4o_echo_dot_di_luca_temperatura
+      - entity: !secret soggiorno_temperatura
     hours_to_show: 24
     points_per_hour: 2
     line_width: 3
@@ -102,7 +102,7 @@ cards:
     name: TV
   - type: custom:bubble-card
     card_type: media-player
-    entity: media_player.fire_stick_tv_di_luca
+    entity: !secret firetv_1
     name: Fire TV
   - type: custom:bubble-card
     card_type: media-player
@@ -114,18 +114,18 @@ cards:
     icon: mdi:account-voice
   - type: custom:bubble-card
     card_type: media-player
-    entity: media_player.soggiorno_4o_echo_dot_di_luca
+    entity: !secret soggiorno_echo
     name: Echo Dot
   - type: custom:bubble-card
     card_type: button
     button_type: switch
-    entity: switch.soggiorno_4o_echo_dot_di_luca_non_disturbare
+    entity: !secret soggiorno_non_disturbare
     name: Non disturbare
     icon: mdi:minus-circle-outline
   - type: conditional
     conditions:
       - condition: state
-        entity: sensor.soggiorno_4o_echo_dot_di_luca_prossima_sveglia
+        entity: !secret soggiorno_sveglia
         state_not:
           - unknown
           - unavailable
@@ -133,13 +133,13 @@ cards:
       type: custom:bubble-card
       card_type: button
       button_type: state
-      entity: sensor.soggiorno_4o_echo_dot_di_luca_prossima_sveglia
+      entity: !secret soggiorno_sveglia
       name: Sveglia
       icon: mdi:alarm
   - type: conditional
     conditions:
       - condition: state
-        entity: sensor.soggiorno_4o_echo_dot_di_luca_prossimo_timer
+        entity: !secret soggiorno_timer
         state_not:
           - unknown
           - unavailable
@@ -147,13 +147,13 @@ cards:
       type: custom:bubble-card
       card_type: button
       button_type: state
-      entity: sensor.soggiorno_4o_echo_dot_di_luca_prossimo_timer
+      entity: !secret soggiorno_timer
       name: Timer
       icon: mdi:timer-outline
   - type: conditional
     conditions:
       - condition: state
-        entity: sensor.soggiorno_4o_echo_dot_di_luca_prossimo_promemoria
+        entity: !secret soggiorno_promemoria
         state_not:
           - unknown
           - unavailable
@@ -161,6 +161,6 @@ cards:
       type: custom:bubble-card
       card_type: button
       button_type: state
-      entity: sensor.soggiorno_4o_echo_dot_di_luca_prossimo_promemoria
+      entity: !secret soggiorno_promemoria
       name: Promemoria
       icon: mdi:bell-outline

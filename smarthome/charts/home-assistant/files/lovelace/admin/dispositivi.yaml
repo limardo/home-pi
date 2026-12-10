@@ -7,8 +7,8 @@ cards:
     name: Dispositivi
     icon: mdi:devices
   - type: gauge
-    entity: sensor.iphone_di_luca_battery_level
-    name: Luca
+    entity: !secret persona_1_batteria
+    name: !secret persona_1_nome
     min: 0
     max: 100
     needle: true
@@ -22,8 +22,8 @@ cards:
     grid_options:
       columns: 4
   - type: gauge
-    entity: sensor.iphone_di_luisa_battery_level
-    name: Luisa
+    entity: !secret persona_2_batteria
+    name: !secret persona_2_nome
     min: 0
     max: 100
     needle: true
@@ -67,16 +67,16 @@ cards:
       hold_action:
         action: more-info
     sub_button:
-      - entity: binary_sensor.soggiorno_4o_echo_dot_di_luca_connettivita
+      - entity: !secret soggiorno_connettivita
         name: Soggiorno
         show_background: false
-      - entity: binary_sensor.camera_da_letto_2o_echo_dot_di_luca_connettivita
+      - entity: !secret camera_connettivita
         name: Camera
         show_background: false
-      - entity: binary_sensor.studio_3o_echo_dot_di_luca_connettivita
+      - entity: !secret studio_connettivita
         name: Studio
         show_background: false
-      - entity: binary_sensor.cameretta_echo_dot_di_luca_connettivita
+      - entity: !secret cameretta_connettivita
         name: Cameretta
         show_background: false
     grid_options:

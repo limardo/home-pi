@@ -168,7 +168,9 @@
     },
     "secrets": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": {
+        "type": "string"
+      },
       "properties": {
         "latitude_home": {
           "type": "number"

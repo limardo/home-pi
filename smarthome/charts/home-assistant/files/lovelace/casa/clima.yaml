@@ -43,15 +43,15 @@ cards:
     hour24: true
     decimals: 1
     entities:
-      - entity: sensor.soggiorno_4o_echo_dot_di_luca_temperatura
+      - entity: !secret soggiorno_temperatura
         name: Soggiorno
         color: '#ffa726'
         show_state: true
-      - entity: sensor.camera_da_letto_2o_echo_dot_di_luca_temperatura
+      - entity: !secret camera_temperatura
         name: Camera
         color: '#26c6da'
         show_state: true
-      - entity: sensor.studio_3o_echo_dot_di_luca_temperatura
+      - entity: !secret studio_temperatura
         name: Studio
         color: '#9ccc65'
         show_state: true

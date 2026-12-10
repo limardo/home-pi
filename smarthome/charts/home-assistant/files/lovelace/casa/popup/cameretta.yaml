@@ -9,7 +9,7 @@ cards:
   - type: custom:bubble-card
     card_type: button
     button_type: state
-    entity: sensor.cameretta_echo_dot_di_luca_illuminamento
+    entity: !secret cameretta_illuminamento
     name: Luce
     icon: mdi:brightness-5
   - type: custom:bubble-card
@@ -44,18 +44,18 @@ cards:
     icon: mdi:account-voice
   - type: custom:bubble-card
     card_type: media-player
-    entity: media_player.cameretta_echo_dot_di_luca
+    entity: !secret cameretta_echo
     name: Echo Dot
   - type: custom:bubble-card
     card_type: button
     button_type: switch
-    entity: switch.cameretta_echo_dot_di_luca_non_disturbare
+    entity: !secret cameretta_non_disturbare
     name: Non disturbare
     icon: mdi:minus-circle-outline
   - type: conditional
     conditions:
       - condition: state
-        entity: sensor.cameretta_echo_dot_di_luca_prossima_sveglia
+        entity: !secret cameretta_sveglia
         state_not:
           - unknown
           - unavailable
@@ -63,13 +63,13 @@ cards:
       type: custom:bubble-card
       card_type: button
       button_type: state
-      entity: sensor.cameretta_echo_dot_di_luca_prossima_sveglia
+      entity: !secret cameretta_sveglia
       name: Sveglia
       icon: mdi:alarm
   - type: conditional
     conditions:
       - condition: state
-        entity: sensor.cameretta_echo_dot_di_luca_prossimo_timer
+        entity: !secret cameretta_timer
         state_not:
           - unknown
           - unavailable
@@ -77,13 +77,13 @@ cards:
       type: custom:bubble-card
       card_type: button
       button_type: state
-      entity: sensor.cameretta_echo_dot_di_luca_prossimo_timer
+      entity: !secret cameretta_timer
       name: Timer
       icon: mdi:timer-outline
   - type: conditional
     conditions:
       - condition: state
-        entity: sensor.cameretta_echo_dot_di_luca_prossimo_promemoria
+        entity: !secret cameretta_promemoria
         state_not:
           - unknown
           - unavailable
@@ -91,6 +91,6 @@ cards:
       type: custom:bubble-card
       card_type: button
       button_type: state
-      entity: sensor.cameretta_echo_dot_di_luca_prossimo_promemoria
+      entity: !secret cameretta_promemoria
       name: Promemoria
       icon: mdi:bell-outline

@@ -58,23 +58,25 @@ cards:
   - type: custom:bubble-card
     card_type: button
     button_type: state
-    entity: person.luca
-    name: Luca
+    entity: !secret persona_1
+    name: !secret persona_1_nome
     state_content: >-
+      {% from 'casa.jinja' import batteria -%}
       {{ 'A casa' if is_state(entity, 'home') else 'Fuori casa'
       if is_state(entity, 'not_home') else states(entity) }}
-      · {{ states('sensor.iphone_di_luca_battery_level') }} %
+      · {{ batteria(entity) }} %
     grid_options:
       columns: 6
   - type: custom:bubble-card
     card_type: button
     button_type: state
-    entity: person.luisa
-    name: Luisa
+    entity: !secret persona_2
+    name: !secret persona_2_nome
     state_content: >-
+      {% from 'casa.jinja' import batteria -%}
       {{ 'A casa' if is_state(entity, 'home') else 'Fuori casa'
       if is_state(entity, 'not_home') else states(entity) }}
-      · {{ states('sensor.iphone_di_luisa_battery_level') }} %
+      · {{ batteria(entity) }} %
     grid_options:
       columns: 6
   - type: custom:bubble-card
