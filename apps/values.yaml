@@ -12,8 +12,6 @@ global:
 
 slskd:
   enabled: true
-  hostnames:
-    - slskd.apps.local
 
 soulsync:
   enabled: true
@@ -32,23 +30,15 @@ radarr:
 
 sonarr:
   enabled: true
-  hostnames:
-    - sonarr.apps.local
 
 lidarr:
   enabled: false
-  hostnames:
-    - lidarr.apps.local
 
 prowlarr:
   enabled: true
-  hostnames:
-    - prowlarr.apps.local
 
 transmission:
   enabled: true
-  hostnames:
-    - transmission.apps.local
   rpc:
     username: admin
 

@@ -18,6 +18,7 @@
 - Service, HTTPRoute and PVC come from the shared helpers in `templates/_helpers.tpl`, included in one line.
 - Images whose entrypoint drops privileges by `PUID`/`PGID` (linuxserver and alike) get `PUID`/`PGID` 1000 and `TZ` Europe/Rome; other images run as 1000:1000 through `securityContext` (`fsGroup` included).
 - Every app ships its blackbox Probe (`probe.url`, rendered with `tpl`).
+- Every app not meant for the internet ships a one-line `templates/accesspolicy.yaml` including its project's `<project>.accesspolicy` helper (networks from `global.allowedNetworks`): without it the app is public.
 - `startupProbe` gates the other probes: no `initialDelaySeconds`.
 
 ## Lifecycle on uninstall

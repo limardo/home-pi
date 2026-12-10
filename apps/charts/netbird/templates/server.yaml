@@ -117,7 +117,7 @@ metadata:
   labels:
     {{- include "apps.labels" $ | nindent 4 }}
   annotations:
-    metallb.universe.tf/loadBalancerIPs: {{ $.Values.stun.loadBalancerIP }}
+    metallb.io/loadBalancerIPs: {{ $.Values.stun.loadBalancerIP }}
 spec:
   type: LoadBalancer
   # STUN answers with the address it sees: SNAT would hide the client's

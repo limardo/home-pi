@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "apps.labels" . | nindent 4 }}
   annotations:
-    metallb.universe.tf/loadBalancerIPs: {{ .Values.peerLoadBalancerIP }}
+    metallb.io/loadBalancerIPs: {{ .Values.peerLoadBalancerIP }}
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local

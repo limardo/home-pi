@@ -116,7 +116,7 @@ spec:
 {{- end }}
 
 {{- define "mediacenter.accesspolicy" -}}
-{{- with .Values.allowedNetworks }}
+{{- with .Values.global.allowedNetworks }}
 apiVersion: gateway.nginx.org/v1alpha1
 kind: AccessPolicy
 metadata:

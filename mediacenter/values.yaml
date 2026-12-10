@@ -8,8 +8,6 @@ global:
 
 tvheadend:
   enabled: true
-  hostnames:
-    - tvheadend.mediacenter.local
   nodeSelector:
     kubernetes.io/arch: amd64
   tolerations:
@@ -30,5 +28,3 @@ jellyfin:
 
 navidrome:
   enabled: true
-  hostnames:
-    - navidrome.mediacenter.local

@@ -60,7 +60,7 @@ sonarr:
     # host_config:
     #   authenticationMethod: forms
     #   authenticationRequired: disabledForLocalAddresses
-    #   allowedHosts: "*.{{ .Release.Namespace }}.local,*.{{ .Release.Namespace }}.svc.cluster.local"
+    #   allowedHosts: "sonarr.example.com,*.{{ .Release.Namespace }}.svc.cluster.local"
 
     notifications:
       data:

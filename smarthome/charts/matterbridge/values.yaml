@@ -7,6 +7,10 @@ global:
   gateway:
     name: gateway
     namespace: gateway-namespace
+  # Clients allowed on the route (AccessPolicy). Placeholder admits only localhost:
+  # a deploy without values.local.yaml closes the app instead of opening it
+  allowedNetworks:
+    - 127.0.0.1/32
 
 image:
   repository: luligu/matterbridge

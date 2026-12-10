@@ -20,9 +20,10 @@ ingress:
   charts:
     nginx:
       gateway:
-        annotations:
-          metallb.universe.tf/loadBalancerIPs: 192.168.x.200
         spec:
+          infrastructure:
+            annotations:
+              metallb.io/loadBalancerIPs: 192.168.x.200
           listeners:                      # lists are replaced, not merged: write all of them
             - name: http
               port: 80

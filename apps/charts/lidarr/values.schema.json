@@ -9,7 +9,8 @@
       "required": [
         "nfs",
         "gateway",
-        "postgresql"
+        "postgresql",
+        "allowedNetworks"
       ],
       "properties": {
         "postgresql": {
@@ -34,6 +35,15 @@
             "namespace",
             "cluster"
           ]
+        },
+        "allowedNetworks": {
+          "description": "Client networks allowed on the route (AccessPolicy)",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
         }
       }
     },

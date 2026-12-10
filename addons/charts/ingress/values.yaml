@@ -34,9 +34,12 @@ charts:
     gateway:
       annotations:
         cert-manager.io/cluster-issuer: home-issuer
-        metallb.universe.tf/loadBalancerIPs: 192.168.x.x
       spec:
         gatewayClassName: nginx
+        # NGF copies these to the Service; on the Gateway's metadata MetalLB never sees them
+        infrastructure:
+          annotations:
+            metallb.io/loadBalancerIPs: 192.168.x.x
         listeners:
           - name: http
             port: 80

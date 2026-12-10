@@ -9,7 +9,8 @@
       "required": [
         "nfs",
         "gateway",
-        "postgresql"
+        "postgresql",
+        "allowedNetworks"
       ],
       "properties": {
         "postgresql": {
@@ -34,6 +35,15 @@
             "namespace",
             "cluster"
           ]
+        },
+        "allowedNetworks": {
+          "description": "Client networks allowed on the route (AccessPolicy)",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
         }
       }
     },
@@ -83,14 +93,6 @@
         "type": "string",
         "minLength": 1
       }
-    },
-    "allowedNetworks": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "description": "Client networks allowed through the gateway (AccessPolicy); empty: no restriction"
     },
     "routeFilters": {
       "type": "array",
@@ -188,7 +190,6 @@
     "image",
     "http",
     "hostnames",
-    "allowedNetworks",
     "routeFilters",
     "trustedProxies",
     "oidc",

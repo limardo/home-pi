@@ -13,7 +13,6 @@ global:
 
 home-assistant:
   hostnames:                          # lists are replaced, not merged: keep the local one too
-    - home-assistant.smarthome.local
     - ha.example.com
   secrets:                            # becomes Home Assistant's secrets.yaml
     latitude_home: 0.0
@@ -21,7 +20,7 @@ home-assistant:
     latitude_work: 0.0
     longitude_work: 0.0
     external_url: https://ha.example.com
-    internal_url: http://home-assistant.smarthome.local
+    internal_url: https://ha.example.com
     trusted_networks:
       - 192.168.x.0/24
 

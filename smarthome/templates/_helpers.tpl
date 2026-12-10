@@ -56,6 +56,32 @@ spec:
           port: {{ (first .Values.service).port }}
 {{- end }}
 
+{{- define "smarthome.accesspolicy" -}}
+{{- with .Values.global.allowedNetworks }}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: AccessPolicy
+metadata:
+  name: {{ $.Chart.Name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "smarthome.labels" $ | nindent 4 }}
+spec:
+  action: Allow
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: {{ $.Chart.Name }}
+  rules:
+    {{- range $i, $network := . }}
+    - name: network-{{ $i }}
+      source:
+        type: IPAddress
+        ipAddress:
+          address: {{ $network | quote }}
+    {{- end }}
+{{- end }}
+{{- end }}
+
 {{- define "smarthome.pvc" -}}
 apiVersion: v1
 kind: PersistentVolumeClaim
